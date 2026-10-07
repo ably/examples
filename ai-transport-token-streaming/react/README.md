@@ -2,20 +2,21 @@
 
 Stream AI/LLM responses to clients in realtime using the [Ably AI Transport SDK](/docs/ai-transport).
 
-AI Transport streams a response by appending tokens to a single durable message as the model generates them. A subscribing client receives each token as it arrives, and a client that joins late, refreshes, or reconnects sees the accumulated message rather than replaying every token. The SDK handles the channel, encoding, ordering, and recovery, so your application code stays close to the model and the UI.
+AI Transport streams a response by appending tokens to one channel message as the model generates them. Every subscribed client receives each token as it arrives, and a client that joins late, refreshes, or reconnects receives the response so far, then the rest of it live.
 
-This example mirrors the [Core SDK getting started guide](/docs/ai-transport/getting-started/core-sdk). The model is mocked so the example runs without an API key, but the AI Transport SDK code is identical to a production integration. In a real app the agent runs on a server and the token stream comes from your model provider (for example `streamText(...).toUIMessageStream()` from the Vercel AI SDK).
+This example uses the transport through the React provider and hook. The model is mocked so the example runs without a model provider key, and the agent runs in the browser so the example is self-contained. The AI Transport SDK code is the same as a production integration, where the agent runs on your server and the token stream comes from your model provider, for example `streamText(...).toUIMessageStream()` from the Vercel AI SDK.
 
 ## Resources
 
 Use the following AI Transport SDK methods to implement token streaming:
 
-- [`createAgentSession()`](/docs/ai-transport/getting-started/core-sdk): creates the server-side session that publishes the response to the channel.
-- [`session.createRun()`](/docs/ai-transport/concepts/runs) and [`run.start()`](/docs/ai-transport/concepts/runs): start a turn and wait for the triggering input event.
-- [`run.pipe()`](/docs/ai-transport/features/token-streaming): reads the model's output stream and appends each token to the channel message.
-- [`ClientSessionProvider`](/docs/ai-transport/getting-started/core-sdk) and [`useView()`](/docs/ai-transport/getting-started/core-sdk): subscribe to the conversation and re-render as tokens are appended.
+- [`createTransport()`](/docs/ai-transport/api/javascript/transport/transport#create-transport): creates a transport for the conversation's channel with the [Vercel codec](/docs/ai-transport/api/javascript/vercel/codec).
+- [`transport.pipe()`](/docs/ai-transport/api/javascript/transport/transport#pipe): reads the model's output stream on the agent and appends each token to the channel message.
+- [`transport.send()`](/docs/ai-transport/api/javascript/transport/transport#send): publishes the user's message, and the `abort` event the agent sends when a response is cancelled.
+- [`TransportProvider`](/docs/ai-transport/api/react/transport-provider) and [`useTransport()`](/docs/ai-transport/api/react/use-transport): create the transport for the conversation's channel and make it available to the component.
+- [`transport.subscribe()`](/docs/ai-transport/api/javascript/transport/transport#subscribe): receives every message on the channel, with the channel's history replayed first, so a client that refreshes sees the response so far.
 
-Find out more about [AI Transport](/docs/ai-transport) and [token streaming](/docs/ai-transport/features/token-streaming).
+Find out more about [AI Transport](/docs/ai-transport) and [token streaming](/docs/ai-transport/streaming/token-streaming).
 
 ## Getting started
 

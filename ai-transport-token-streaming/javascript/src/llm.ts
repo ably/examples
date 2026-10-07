@@ -1,7 +1,7 @@
 // Fake LLM
-// Produces the same `UIMessageChunk` stream that Vercel AI SDK's
+// Produces the same `UIMessageChunk` events that the Vercel AI SDK's
 // `streamText(...).toUIMessageStream()` emits. Because the shape is identical,
-// the agent code that consumes it (see agent.ts) is the same as a production
+// the agent code that pipes it (see agent.ts) is the same as a production
 // integration. Only the source of the tokens is mocked.
 import type { UIMessageChunk } from 'ai';
 
@@ -20,27 +20,19 @@ const tokenize = (text: string): string[] => {
   return tokens;
 };
 
-// Stream a mocked response as `UIMessageChunk` events. In production this is
-// `streamText({ model, messages, abortSignal }).toUIMessageStream()`.
-export const streamMockResponse = (signal?: AbortSignal): ReadableStream<UIMessageChunk> => {
+// Stream a mocked response as `UIMessageChunk` events. The `start` chunk carries
+// the response's message id, as `generateMessageId` does in the Vercel AI SDK.
+export async function* streamMockResponse(messageId: string, signal?: AbortSignal): AsyncGenerator<UIMessageChunk> {
   const textId = crypto.randomUUID();
-  const tokens = tokenize(RESPONSE_TEXT);
 
-  return new ReadableStream<UIMessageChunk>({
-    async start(controller) {
-      controller.enqueue({ type: 'start' });
-      controller.enqueue({ type: 'text-start', id: textId });
-
-      for (const token of tokens) {
-        if (signal?.aborted) break;
-        // Simulate inter-token latency from the model.
-        await new Promise((resolve) => setTimeout(resolve, Math.random() * 120 + 40));
-        controller.enqueue({ type: 'text-delta', id: textId, delta: token });
-      }
-
-      controller.enqueue({ type: 'text-end', id: textId });
-      controller.enqueue({ type: 'finish' });
-      controller.close();
-    },
-  });
-};
+  yield { type: 'start', messageId };
+  yield { type: 'text-start', id: textId };
+  for (const token of tokenize(RESPONSE_TEXT)) {
+    // Simulate inter-token latency from the model.
+    await new Promise((resolve) => setTimeout(resolve, Math.random() * 120 + 40));
+    if (signal?.aborted) return;
+    yield { type: 'text-delta', id: textId, delta: token };
+  }
+  yield { type: 'text-end', id: textId };
+  yield { type: 'finish' };
+}
