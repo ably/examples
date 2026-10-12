@@ -105,8 +105,9 @@ const handlePrompt = async () => {
   // Publish the user message to the transport, then wake the agent. The user
   // message comes back to every client, this one included, as a delivery.
   await transport.send({ type: 'user-message', message }, { headers: { requestId: message.id } });
-  // In production this POSTs the message to your agent endpoint; here it runs
-  // the in-browser agent directly.
+  // In production this POSTs the channel name and requestId to your agent
+  // endpoint, which reads the prompt from the channel. Here it runs the
+  // in-browser agent directly.
   agentRequest = new AbortController();
   await runAgent(CHANNEL_NAME, message.id, agentRequest.signal);
 };
