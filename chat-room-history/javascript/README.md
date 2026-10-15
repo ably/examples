@@ -41,13 +41,13 @@ Find out more about [message history](/docs/chat/rooms/history?lang=javascript).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run chat-room-history-javascript
+    pnpm run chat-room-history-javascript
     ```
 
 7. Try it out by opening two tabs, one to [http://localhost:5173?loadChat=true](http://localhost:5173?loadChat=true) and one to [http://localhost:5173/](http://localhost:5173/) with your browser to see the result.

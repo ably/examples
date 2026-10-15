@@ -39,13 +39,13 @@ This example uses the `ChatWindow` component from the Ably Chat UI React Kit, an
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run chat-ui-chat-window
+    pnpm run chat-ui-chat-window
     ```
 
 7. Try it out by opening two tabs to [http://localhost:3000/](http://localhost:3000/) with your browser to see the result.

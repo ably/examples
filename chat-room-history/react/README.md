@@ -42,13 +42,13 @@ Find out more about [message history](/docs/chat/rooms/history?lang=react).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run chat-room-history-react
+    pnpm run chat-room-history-react
     ```
 
 7. Try it out by opening two tabs, one to [http://localhost:3000?loadChat=true](http://localhost:3000?loadChat=true) and one to [http://localhost:3000/](http://localhost:3000/) with your browser to see the result.

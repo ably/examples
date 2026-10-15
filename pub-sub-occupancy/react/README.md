@@ -41,13 +41,13 @@ Find out more about [occupancy](/docs/presence-occupancy/occupancy).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run pub-sub-occupancy-react
+    pnpm run pub-sub-occupancy-react
     ```
 
 7. Try it out by opening a tab to [http://localhost:3000/](http://localhost:3000/) with your browser to see the result.

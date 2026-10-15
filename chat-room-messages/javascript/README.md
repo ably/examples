@@ -43,13 +43,13 @@ Find out more about [rooms](/docs/chat/rooms?lang=javascript) and [messages](/do
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run chat-room-messages-javascript
+    pnpm run chat-room-messages-javascript
     ```
 
 7. Try it out by opening two tabs to [http://localhost:5173/](http://localhost:5173/) with your browser to see the result.

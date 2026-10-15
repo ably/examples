@@ -44,13 +44,13 @@ Find out more about [channels](/docs/channels) and [messages](/docs/channels/mes
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run pub-sub-channel-messages-react
+    pnpm run pub-sub-channel-messages-react
     ```
 
 7. Try it out by opening two tabs to [http://localhost:3000/](http://localhost:3000/) with your browser to see the result.

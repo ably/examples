@@ -44,13 +44,13 @@ Find out more about [channels](/docs/channels), [messages](/docs/channels/messag
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run pub-sub-message-encryption-react
+    pnpm run pub-sub-message-encryption-react
     ```
 
 7. Try it out by opening two tabs to [http://localhost:3000/?encrypted=true](http://localhost:3000/?encrypted=true) and [http://localhost:3000/?encrypted=false](http://localhost:3000/?encrypted=false) with your browser to see the result.

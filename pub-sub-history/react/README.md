@@ -44,13 +44,13 @@ Find out more about [history](/docs/storage-history/history).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run pub-sub-history-react
+    pnpm run pub-sub-history-react
     ```
 
 7. Try it out by opening a tab to [http://localhost:3000/](http://localhost:3000/) with your browser to see the result.

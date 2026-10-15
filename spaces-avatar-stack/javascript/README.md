@@ -44,13 +44,13 @@ Find out more about [avatar stack](/docs/spaces/avatar).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run spaces-avatar-stack-javascript
+    pnpm run spaces-avatar-stack-javascript
     ```
 
 7. Try it out by opening two tabs to [http://localhost:5173/](http://localhost:5173/) with your browser to see the result.

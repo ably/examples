@@ -43,13 +43,13 @@ Find out more about [message appending](/docs/messages/updates-deletes#append) a
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run pub-sub-message-append-react
+    pnpm run pub-sub-message-append-react
     ```
 
 7. Try it out by opening [http://localhost:5173/](http://localhost:5173/) with your browser and starting the stream to see deltas appended to a single message in realtime.

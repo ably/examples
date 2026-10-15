@@ -33,13 +33,13 @@ Find out more about [authentication](https://ably.com/docs/auth/token?lang=javas
 3. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 4. Run the frontend client:
 
     ```sh
-    yarn run auth-generate-jwt-javascript
+    pnpm run auth-generate-jwt-javascript
     ```
 
 5. In a new tab, change directory:
@@ -59,13 +59,13 @@ Find out more about [authentication](https://ably.com/docs/auth/token?lang=javas
 8. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 9. Run the backend server:
 
     ```sh
-    yarn run auth-generate-jwt-server
+    pnpm run auth-generate-jwt-server
     ```
 
 10. Try it out by opening a tab to [http://localhost:5173/](http://localhost:5173/) with your browser to see the result.

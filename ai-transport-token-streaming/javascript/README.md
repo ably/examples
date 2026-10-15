@@ -43,13 +43,13 @@ Find out more about [AI Transport](/docs/ai-transport) and [token streaming](/do
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run ai-transport-token-streaming-javascript
+    pnpm run ai-transport-token-streaming-javascript
     ```
 
 7. Try it out by opening [http://localhost:5173/](http://localhost:5173/) with your browser and selecting a prompt to see realtime AI token streaming.

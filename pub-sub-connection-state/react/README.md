@@ -39,13 +39,13 @@ Find out more about [connection states](/docs/connect/states).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run pub-sub-connection-state-react
+    pnpm run pub-sub-connection-state-react
     ```
 
 7. opening one tab to [http://localhost:3000](http://localhost:3000/) with your browser to see the result.

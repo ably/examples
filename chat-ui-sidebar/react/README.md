@@ -38,13 +38,13 @@ This example uses the `Sidebar` component from the Ably Chat UI React Kit, and i
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run chat-ui-sidebar
+    pnpm run chat-ui-sidebar
     ```
 
 7. Try it out by opening two tabs to [http://localhost:3000/](http://localhost:3000/) with your browser to see the result.

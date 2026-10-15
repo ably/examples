@@ -43,13 +43,13 @@ Find out more about [member location](/docs/spaces/locations).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run spaces-member-location-react
+    pnpm run spaces-member-location-react
     ```
 
 7. Try it out by opening two tabs to [http://localhost:3000/](http://localhost:3000/) with your browser to see the result.

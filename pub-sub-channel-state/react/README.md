@@ -41,13 +41,13 @@ Find out more about [channel states](/docs/channels/states).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run pub-sub-channel-state-react
+    pnpm run pub-sub-channel-state-react
     ```
 
 7. Try it out by opening a tab to [http://localhost:3000](http://localhost:3000/) with your browser to see the result.

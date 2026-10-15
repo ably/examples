@@ -42,13 +42,13 @@ Find out more about [rewind](https://ably.com/docs/channels/options/rewind).
 5. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 6. Run the server:
 
     ```sh
-    yarn run pub-sub-rewind-javascript
+    pnpm run pub-sub-rewind-javascript
     ```
 
 7. Try it out by opening a tab to [http://localhost:5173/](http://localhost:5173/) with your browser to see the result.

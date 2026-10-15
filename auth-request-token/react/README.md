@@ -40,13 +40,13 @@ Find out more about [authentication](/docs/auth).
 3. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 4. Run the frontend client:
 
     ```sh
-    yarn run auth-request-token-react
+    pnpm run auth-request-token-react
     ```
 
 5. In a new tab, change directory:
@@ -66,13 +66,13 @@ Find out more about [authentication](/docs/auth).
 8. Install dependencies:
 
     ```sh
-    yarn install
+    pnpm install
     ```
 
 9. Run the backend server:
 
     ```sh
-    yarn run auth-request-token-server
+    pnpm run auth-request-token-server
     ```
 
 10. Try it out by opening two tabs to [http://localhost:3000/](http://localhost:3000/) with your browser to see the result.
