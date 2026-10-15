@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useChannel } from 'ably/react';
-import { Realtime } from 'ably';
-import { AblyProvider, ChannelProvider } from 'ably/react';
+import { useChannel } from '@ably/pubsub-device/react';
+import { createClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, ChannelProvider } from '@ably/pubsub-device/react';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles/styles.css';
@@ -13,7 +13,7 @@ interface Message {
 
 const channelName = config.CHANNEL_NAME || 'pub-sub-channel-messages';
 
-const client = new Realtime({ key: config.ABLY_KEY, clientId: nanoid() });
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: nanoid() });
 
 function ChannelMessages() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -87,10 +87,10 @@ function ChannelMessages() {
 
 export default function App() {
   return (
-    <AblyProvider client={client}>
+    <PubSubClientProvider client={pubsubDeviceClient}>
       <ChannelProvider channelName={channelName}>
         <ChannelMessages />
       </ChannelProvider>
-    </AblyProvider>
+    </PubSubClientProvider>
   );
 }

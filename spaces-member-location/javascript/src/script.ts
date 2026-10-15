@@ -1,5 +1,5 @@
-import Spaces, { Space, type SpaceMember } from '@ably/spaces';
-import { Realtime } from 'ably';
+import { createSpacesClient, Space, type SpaceMember } from '@ably/spaces';
+import { createClient } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import minifaker from 'minifaker';
 import { config } from './config';
@@ -46,13 +46,13 @@ function setLocation(location: Member['location']) {
 }
 
 async function connect() {
-  const client = new Realtime({
+  const pubsubDeviceClient = createClient({
     clientId: nanoid(),
     key: config.ABLY_KEY,
   });
 
   const spaceName = config.SPACE_NAME || 'spaces-member-location';
-  const spaces = new Spaces(client);
+  const spaces = createSpacesClient(pubsubDeviceClient);
   space = await spaces.get(spaceName);
 
   /** 💡 Enter the space as soon as it's available 💡 */

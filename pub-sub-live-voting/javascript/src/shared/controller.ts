@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import type { SummaryUniqueValues } from '@ably/pubsub-device';
 import { PollOption, Direction, ControllerKind, SLOTS_BY_KIND } from './types';
 import { CountDisplay, formatCount } from './format';
 
@@ -44,7 +44,7 @@ export function renderController(
   kind: ControllerKind,
   container: HTMLElement,
   options: PollOption[],
-  summary: Ably.SummaryUniqueValues | null,
+  summary: SummaryUniqueValues | null,
   opts: ControllerRenderOpts = {},
 ): void {
   const slots = SLOTS_BY_KIND[kind];

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useChannel, useChannelStateListener } from 'ably/react';
-import { Realtime } from 'ably';
-import { AblyProvider, ChannelProvider } from 'ably/react';
+import { useChannel, useChannelStateListener } from '@ably/pubsub-device/react';
+import { createClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, ChannelProvider } from '@ably/pubsub-device/react';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles/styles.css';
 
-const client = new Realtime({ key: config.ABLY_KEY, clientId: nanoid() });
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: nanoid() });
 
 function ChannelState() {
   const [isAttached, setIsAttached] = useState(false);
@@ -83,11 +83,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <AblyProvider client={client}>
+      <PubSubClientProvider client={pubsubDeviceClient}>
         <ChannelProvider channelName={channelName}>
           <ChannelState />
         </ChannelProvider>
-      </AblyProvider>
+      </PubSubClientProvider>
     </div>
   );
 }

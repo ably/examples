@@ -1,19 +1,19 @@
-import { Realtime } from 'ably';
-import { LiveMap, LiveObjects, type PathObject } from 'ably/liveobjects';
+import { createClient } from '@ably/pubsub-device';
+import { LiveMap, LiveObjects, type PathObject } from '@ably/pubsub-device/liveobjects';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles.css';
 
 export type Tasks = Record<string, string>;
 
-const client = new Realtime({
+const pubsubDeviceClient = createClient({
   clientId: nanoid(),
   key: config.ABLY_KEY,
   plugins: { LiveObjects },
 });
 
 const channelName = config.CHANNEL_NAME || 'objects-live-map';
-const channel = client.channels.get(channelName, { modes: ['object_publish', 'object_subscribe'] });
+const channel = pubsubDeviceClient.channels.get(channelName, { modes: ['object_publish', 'object_subscribe'] });
 
 const taskInput = document.getElementById('task-input') as HTMLInputElement;
 const addTaskButton = document.getElementById('add-task');

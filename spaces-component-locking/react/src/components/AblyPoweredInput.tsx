@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { Message } from 'ably';
-import { useChannel } from 'ably/react';
+import type { Message } from '@ably/pubsub-device';
+import { useChannel } from '@ably/pubsub-device/react';
 import { useLock, useMembers } from '@ably/spaces/react';
 import type { SpaceMember } from '@ably/spaces';
 import { InputCell } from './InputCell';

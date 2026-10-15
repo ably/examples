@@ -1,6 +1,13 @@
 // Handles the display and management of message annotation summaries
 
-import * as Ably from 'ably';
+import type {
+  SummaryClientIdList,
+  SummaryDistinctValues,
+  SummaryEntry,
+  SummaryMultipleValues,
+  SummaryTotal,
+  SummaryUniqueValues,
+} from '@ably/pubsub-device';
 import type { MessageWithSerial } from '../types';
 import { findAnnotationType } from '../config';
 import { createDropdownArrow, rotateArrow, toggleArrowRotation } from './arrow';
@@ -41,7 +48,7 @@ function createLabelContainer(label: string, color: string) {
   return container;
 }
 
-function createSectionHeader(key: string, entry: Ably.SummaryEntry) {
+function createSectionHeader(key: string, entry: SummaryEntry) {
   const typeKey = getAnnotationTypeKey(key);
   const { color, label } = findAnnotationType(typeKey);
   const sectionHeader = document.createElement('div');
@@ -53,11 +60,11 @@ function createSectionHeader(key: string, entry: Ably.SummaryEntry) {
   const labelContainer = createLabelContainer(label, color);
 
   if (typeKey === 'total.v1') {
-    const total = (entry as Ably.SummaryTotal).total;
+    const total = (entry as SummaryTotal).total;
     labelContainer.appendChild(createCountBadge(total, color));
     wrapper.appendChild(labelContainer);
   } else if (typeKey === 'flag.v1') {
-    const total = (entry as Ably.SummaryClientIdList).total;
+    const total = (entry as SummaryClientIdList).total;
     labelContainer.appendChild(createCountBadge(total, color));
     wrapper.appendChild(labelContainer);
     wrapper.appendChild(createDropdownArrow('gray'));
@@ -77,7 +84,7 @@ function createSectionHeader(key: string, entry: Ably.SummaryEntry) {
   return sectionHeader;
 }
 
-function createFlagCard(entry: Ably.SummaryClientIdList, color: string) {
+function createFlagCard(entry: SummaryClientIdList, color: string) {
   const card = document.createElement('div');
   card.className = 'p-3 bg-white flex items-center gap-2';
 
@@ -99,7 +106,7 @@ function createFlagCard(entry: Ably.SummaryClientIdList, color: string) {
   return card;
 }
 
-function createDistinctUniqueCard(value: string, entry: Ably.SummaryClientIdList, color: string) {
+function createDistinctUniqueCard(value: string, entry: SummaryClientIdList, color: string) {
   const card = document.createElement('div');
   card.className = 'p-3 bg-white flex items-center gap-2';
 
@@ -122,7 +129,7 @@ function createDistinctUniqueCard(value: string, entry: Ably.SummaryClientIdList
   return card;
 }
 
-function createMultipleCard(value: string, entry: Ably.SummaryMultipleValues[string], color: string) {
+function createMultipleCard(value: string, entry: SummaryMultipleValues[string], color: string) {
   const card = document.createElement('div');
   card.className = 'p-3 bg-white flex items-center gap-2';
 
@@ -152,17 +159,17 @@ function createMultipleCard(value: string, entry: Ably.SummaryMultipleValues[str
   return card;
 }
 
-function createSectionContent(fullTypeKey: string, entry: Ably.SummaryEntry) {
+function createSectionContent(fullTypeKey: string, entry: SummaryEntry) {
   const typeKey = getAnnotationTypeKey(fullTypeKey);
   const { color } = findAnnotationType(typeKey);
   const sectionContent = document.createElement('div');
   sectionContent.className = `overflow-hidden border-l-4 border-l-${color}-500 border-b border-r border-gray-200`;
 
   if (typeKey === 'flag.v1') {
-    const card = createFlagCard(entry as Ably.SummaryClientIdList, color);
+    const card = createFlagCard(entry as SummaryClientIdList, color);
     sectionContent.appendChild(card);
   } else if (typeKey === 'distinct.v1' || typeKey === 'unique.v1') {
-    const entries = Object.entries(entry as Ably.SummaryUniqueValues | Ably.SummaryDistinctValues);
+    const entries = Object.entries(entry as SummaryUniqueValues | SummaryDistinctValues);
     entries.forEach((entryData, index) => {
       const [value, info] = entryData;
       const card = createDistinctUniqueCard(value, info, color);
@@ -172,7 +179,7 @@ function createSectionContent(fullTypeKey: string, entry: Ably.SummaryEntry) {
       sectionContent.appendChild(card);
     });
   } else if (typeKey === 'multiple.v1') {
-    const entries = Object.entries(entry as Ably.SummaryMultipleValues);
+    const entries = Object.entries(entry as SummaryMultipleValues);
     entries.forEach((entryData, index) => {
       const [value, info] = entryData;
       const card = createMultipleCard(value, info, color);
@@ -186,7 +193,7 @@ function createSectionContent(fullTypeKey: string, entry: Ably.SummaryEntry) {
   return sectionContent;
 }
 
-export function createSection(key: string, entry: Ably.SummaryEntry, wasExpanded: boolean) {
+export function createSection(key: string, entry: SummaryEntry, wasExpanded: boolean) {
   const section = document.createElement('div');
   section.setAttribute('data-type', key);
 

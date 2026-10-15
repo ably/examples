@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useMembers, useSpace, SpaceProvider, SpacesProvider } from '@ably/spaces/react';
+import { useMembers, useSpace, SpaceProvider, SpacesClientProvider } from '@ably/spaces/react';
 import { type SpaceMember } from '@ably/spaces';
 import { Avatar } from './components/Avatar';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
-import Spaces from '@ably/spaces';
-import { Realtime } from 'ably';
+import { createSpacesClient } from '@ably/spaces';
+import { createClient } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles/styles.css';
@@ -14,8 +14,8 @@ export type Member = Omit<SpaceMember, 'profileData'> & {
   profileData: { memberColor: string; name: string };
 };
 
-const client = new Realtime({ key: config.ABLY_KEY, clientId: nanoid() });
-const spaces = new Spaces(client);
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: nanoid() });
+const spaces = createSpacesClient(pubsubDeviceClient);
 
 function AvatarStack() {
   const { space } = useSpace();
@@ -72,10 +72,10 @@ export default function App() {
   }, []);
 
   return (
-    <SpacesProvider client={spaces}>
+    <SpacesClientProvider client={spaces}>
       <SpaceProvider name={spaceName}>
         <AvatarStack />
       </SpaceProvider>
-    </SpacesProvider>
+    </SpacesClientProvider>
   );
 }

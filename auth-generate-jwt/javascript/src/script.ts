@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import { createClient } from '@ably/pubsub-device';
 import './styles.css';
 import { config } from './config';
 
@@ -14,7 +14,7 @@ function handleConnect() {
     messageOne.className = 'text-green-500';
     messageOne.textContent = '✓';
 
-    const realtimeClient = new Ably.Realtime({
+    const pubsubDeviceClient = createClient({
       authCallback: async (_tokenParams, callback) => {
         try {
           const response = await fetch(config.AUTH_URL || 'http://localhost:3001/generate-jwt');
@@ -38,7 +38,7 @@ function handleConnect() {
     button.disabled = true;
     button.className = 'px-4 py-2 text-white rounded bg-gray-500';
 
-    realtimeClient.connection.on('connected', () => {
+    pubsubDeviceClient.connection.on('connected', () => {
       const messageThree = document.getElementById('message-3');
       messageThree.className = 'text-green-500';
       messageThree.textContent = '✓';

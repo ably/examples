@@ -1,21 +1,21 @@
-import * as Ably from 'ably';
+import { createClient, type PubSubClient, type RealtimeChannel } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 
-let client: Ably.Realtime | null = null;
-let channel: Ably.RealtimeChannel | null = null;
+let pubsubDeviceClient: PubSubClient | null = null;
+let channel: RealtimeChannel | null = null;
 const channelActionButton = document.getElementById('channel-action');
 
 const connect = () => {
   // Initialises a new client instance with the Ably key and client ID.
-  const newClient = new Ably.Realtime({
+  const newClient = createClient({
     key: config.ABLY_KEY,
     clientId: nanoid(),
   });
 
-  client = newClient;
+  pubsubDeviceClient = newClient;
   // Creating or retrieving channel with the name provided.
-  channel = client.channels.get(config.CHANNEL_NAME || 'pub-sub-channel-state');
+  channel = pubsubDeviceClient.channels.get(config.CHANNEL_NAME || 'pub-sub-channel-state');
   const stateChangesLog = document.getElementById('state-changes');
 
   // Subscribes to channel state changes, provides a log of all state changes received,

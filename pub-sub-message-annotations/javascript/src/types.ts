@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import type { InboundMessage } from '@ably/pubsub-device';
 
 export type AnnotationType = {
   key: string;
@@ -6,8 +6,8 @@ export type AnnotationType = {
   label: string;
 };
 
-export type MessageWithSerial = Ably.InboundMessage & { serial: string };
+export type MessageWithSerial = InboundMessage & { serial: string };
 
-export function hasSerial(message: Ably.InboundMessage): message is MessageWithSerial {
+export function hasSerial(message: InboundMessage): message is MessageWithSerial {
   return typeof message.serial === 'string';
 }

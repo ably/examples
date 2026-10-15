@@ -1,5 +1,5 @@
-import Spaces, { type SpaceMember } from '@ably/spaces';
-import { Realtime } from 'ably';
+import { createSpacesClient, type SpaceMember } from '@ably/spaces';
+import { createClient } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import minifaker from 'minifaker';
 import { config } from './config';
@@ -12,13 +12,13 @@ export type Member = Omit<SpaceMember, 'profileData'> & {
 connect();
 
 async function connect() {
-  const client = new Realtime({
+  const pubsubDeviceClient = createClient({
     clientId: nanoid(),
     key: config.ABLY_KEY,
   });
 
   const spaceName = config.SPACE_NAME || 'spaces-avatar-stack';
-  const spaces = new Spaces(client);
+  const spaces = createSpacesClient(pubsubDeviceClient);
   const space = await spaces.get(spaceName);
 
   /** 💡 Add every avatar that enters 💡 */

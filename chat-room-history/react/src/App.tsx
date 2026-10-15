@@ -1,6 +1,6 @@
-import { ChatClient } from '@ably/chat';
+import { createChatClient } from '@ably/chat';
 import { ChatClientProvider, ChatRoomProvider } from '@ably/chat/react';
-import { Realtime } from 'ably';
+import { createClient } from '@ably/pubsub-device';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
 import { useEffect, useState } from 'react';
@@ -10,8 +10,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Home from './Home';
 import Chat from './Chat';
 
-const realtimeClient = new Realtime({ key: config.ABLY_KEY, clientId: minifaker.firstName() });
-const chatClient = new ChatClient(realtimeClient);
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: minifaker.firstName() });
+const chatClient = createChatClient(pubsubDeviceClient);
 
 export default function App() {
   const [roomName, setRoomName] = useState('chat-room-history');

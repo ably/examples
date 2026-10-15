@@ -1,11 +1,11 @@
-import * as Ably from 'ably';
-import { ChatClient, Message, Room } from '@ably/chat';
+import { createClient } from '@ably/pubsub-device';
+import { createChatClient, type ChatClient, Message, Room } from '@ably/chat';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
 import { config } from './config';
 import './styles.css';
 
-const realtimeClient = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   clientId: minifaker.firstName(),
   key: config.ABLY_KEY,
 });
@@ -17,7 +17,7 @@ let room: Room;
 const roomName = config.ROOM_NAME || 'chat-room-history';
 
 async function initializeChat() {
-  chatClient = new ChatClient(realtimeClient);
+  chatClient = createChatClient(pubsubDeviceClient);
   room = await chatClient.rooms.get(roomName);
 }
 

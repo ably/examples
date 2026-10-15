@@ -1,6 +1,6 @@
 import React from 'react';
-import * as Ably from 'ably';
-import { AblyProvider } from 'ably/react';
+import { createClient } from '@ably/pubsub-device';
+import { PubSubClientProvider } from '@ably/pubsub-device/react';
 import { untilEvent, type Delivery } from '@ably/ai-transport';
 import { TransportProvider, useTransport } from '@ably/ai-transport/react';
 import { vercel, type VercelEvent } from '@ably/ai-transport/vercel';
@@ -13,7 +13,7 @@ import './styles/styles.css';
 // Generate a unique channel name for this demo.
 const CHANNEL_NAME = `ai:token-streaming-${crypto.randomUUID()}`;
 
-const client = new Ably.Realtime({ key: config.ABLY_KEY, clientId: 'user' });
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: 'user' });
 
 // This example has no store of its own, so a new subscription replays the whole
 // channel before live messages. An app with a store replays from the serial it
@@ -133,11 +133,11 @@ const App: React.FC = () => {
   const [generation, setGeneration] = React.useState(0);
 
   return (
-    <AblyProvider client={client}>
+    <PubSubClientProvider client={pubsubDeviceClient}>
       <TransportProvider key={generation} channelName={CHANNEL_NAME} codec={vercel}>
         <Chat onRemount={() => setGeneration((n) => n + 1)} />
       </TransportProvider>
-    </AblyProvider>
+    </PubSubClientProvider>
   );
 };
 

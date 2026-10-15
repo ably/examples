@@ -1,7 +1,7 @@
 import './styles.css';
 import 'franken-ui/js/core.iife';
 import 'franken-ui/js/icon.iife';
-import * as Ably from 'ably';
+import type { Annotation } from '@ably/pubsub-device';
 import { getChannel } from './ably';
 import { hasSerial } from './types';
 import { createMessageElement } from './components/message';
@@ -42,7 +42,7 @@ async function main() {
 
   // Subscribe to individual annotations (both annotation.create and annotation.delete events)
   // and display them in the raw annotations view
-  getChannel().annotations.subscribe((annotation: Ably.Annotation) => {
+  getChannel().annotations.subscribe((annotation: Annotation) => {
     addAnnotation(annotation);
   });
 }

@@ -1,15 +1,15 @@
-import * as Ably from 'ably';
+import { createClient } from '@ably/pubsub-device';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
 import { config } from './config';
 import './styles.css';
 
-const client = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   clientId: `${minifaker.firstName()} ${minifaker.lastName()}`,
   key: config.ABLY_KEY,
 });
 const channelName = config.CHANNEL_NAME || 'pub-sub-presence';
-const channel = client.channels.get(channelName);
+const channel = pubsubDeviceClient.channels.get(channelName);
 const button = document.getElementById('status-button');
 const statusInput = document.getElementById('status-input') as HTMLInputElement;
 
@@ -47,7 +47,7 @@ async function addPresenceEntry(clientId: string, status: string) {
   const statusDiv = document.createElement('div');
   statusDiv.className = 'flex flex-col';
   const clientIdSpan = document.createElement('span');
-  clientIdSpan.innerText = clientId + (clientId === client.auth.clientId ? ' (You)' : '');
+  clientIdSpan.innerText = clientId + (clientId === pubsubDeviceClient.auth.clientId ? ' (You)' : '');
   const statusSpan = document.createElement('span');
   statusSpan.className = 'italic text-sm text-gray-500';
   statusSpan.innerText = status;

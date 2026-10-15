@@ -1,15 +1,15 @@
-import * as Ably from 'ably';
+import { createClient, type Message } from '@ably/pubsub-device';
 import { Publisher } from './publisher';
 import { config } from './config';
 
 // Generate a unique channel name for this session. It must be in a namespace with
 // message append support enabled, see /docs/messages/updates-deletes#enable
 const CHANNEL_NAME = `ai:stream-${crypto.randomUUID()}`;
-const client = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   key: config.ABLY_KEY,
 });
 
-const channel = client.channels.get(CHANNEL_NAME);
+const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME);
 
 // Publisher for the text stream
 const publisher = new Publisher(config.ABLY_KEY, CHANNEL_NAME);
@@ -32,7 +32,7 @@ const updateDisplay = () => {
 
 // Subscribe to messages - rewind delivers history as message.update,
 // then seamlessly transitions to live message.append events
-channel.subscribe((message: Ably.Message) => {
+channel.subscribe((message: Message) => {
   const serial = message.serial;
   if (!serial) {
     return;

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
-import { useAbly, useChannel } from 'ably/react';
+import { usePubSubClient, useChannel } from '@ably/pubsub-device/react';
 import UIkit from 'uikit';
 import { config } from './config';
 import './styles/styles.css';
@@ -19,8 +19,8 @@ export default function AuctionRoom() {
   const [currentBid, setCurrentBid] = useState<BiddingHistory | null>(null);
   const [historyLoaded, setHistoryLoaded] = useState(false);
 
-  const ably = useAbly();
-  const currentClientId = ably?.auth.clientId;
+  const pubsubDeviceClient = usePubSubClient();
+  const currentClientId = pubsubDeviceClient.auth.clientId;
 
   const { channel, publish } = useChannel(channelName, (message) => {
     if (message.name !== 'bid') return;

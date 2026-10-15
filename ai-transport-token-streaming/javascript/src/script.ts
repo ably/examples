@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import { createClient } from '@ably/pubsub-device';
 import { createTransport, untilEvent, type Delivery, type Transport } from '@ably/ai-transport';
 import { vercel, type VercelEvent } from '@ably/ai-transport/vercel';
 import type { UIMessage, UIMessageChunk } from 'ai';
@@ -15,7 +15,7 @@ const stopButton = document.getElementById('stop-button') as HTMLButtonElement;
 const refreshButton = document.getElementById('refresh-button') as HTMLButtonElement;
 
 // One client for the page's lifetime. The transport is rebuilt on refresh.
-const client = new Ably.Realtime({ key: config.ABLY_KEY, clientId: 'user' });
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: 'user' });
 
 // This example has no store of its own, so a new subscription replays the whole
 // channel before live messages. An app with a store replays from the serial it
@@ -82,7 +82,7 @@ const connect = () => {
   messages = [];
   streaming.clear();
   merge = createMerge(upsert);
-  transport = createTransport({ client, channelName: CHANNEL_NAME, codec: vercel });
+  transport = createTransport({ client: pubsubDeviceClient, channelName: CHANNEL_NAME, codec: vercel });
   transport
     .subscribe(apply, { history: { replay: allHistory } })
     .replayed.then(() => {

@@ -1,5 +1,4 @@
-import * as Ably from 'ably';
-import type { Message } from 'ably';
+import { createClient, type Message, type PubSubClient, type RealtimeChannel } from '@ably/pubsub-device';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
 import { config } from './config';
@@ -15,11 +14,11 @@ preloadButton.addEventListener('click', async () => {
 
   for (let i = 0; i < numBids; i++) {
     const clientId = minifaker.firstName();
-    const client = new Ably.Realtime({
+    const pubsubDeviceClient = createClient({
       key: config.ABLY_KEY,
       clientId,
     });
-    const channel = client.channels.get(channelName);
+    const channel = pubsubDeviceClient.channels.get(channelName);
     const bidAmount = (lastBidAmount + Math.random() * 50).toFixed(2);
 
     await channel.publish('bid', {
@@ -29,7 +28,7 @@ preloadButton.addEventListener('click', async () => {
 
     console.log(`Client ${clientId} placed a bid of $${bidAmount} (previous was $${lastBidAmount})`);
     lastBidAmount = parseFloat(bidAmount);
-    client.close();
+    pubsubDeviceClient.close();
   }
   await enterAuction();
 });
@@ -37,19 +36,19 @@ preloadButton.addEventListener('click', async () => {
 const landingPage = document.getElementById('landing-page');
 const auctionRoom = document.getElementById('auction');
 
-let client: Ably.Realtime;
-let channel: Ably.RealtimeChannel | null = null;
+let pubsubDeviceClient: PubSubClient;
+let channel: RealtimeChannel | null = null;
 
 async function enterAuction() {
   landingPage.style.display = 'none';
   auctionRoom.style.display = 'block';
 
-  client = new Ably.Realtime({
+  pubsubDeviceClient = createClient({
     key: config.ABLY_KEY,
     clientId: minifaker.firstName(),
   });
 
-  channel = client.channels.get(channelName);
+  channel = pubsubDeviceClient.channels.get(channelName);
 
   const currentBid = await retrieveLastBidAmount();
   if (currentBid) {
@@ -91,7 +90,8 @@ async function updateCurrentBid(message: Message) {
   const currentBidDiv = document.getElementById('current-bid');
   currentBidDiv.style.display = 'flex';
   const currentBidName = document.getElementById('current-bid-name');
-  currentBidName.textContent = message.clientId + (message.clientId === client.auth.clientId ? ' (You)' : '');
+  currentBidName.textContent =
+    message.clientId + (message.clientId === pubsubDeviceClient.auth.clientId ? ' (You)' : '');
   const currentBidAmount = document.getElementById('current-bid-amount');
   currentBidAmount.textContent = `$${Number(message.data.amount).toFixed(2)}`;
   const currentBidTime = document.getElementById('current-bid-time');
@@ -116,7 +116,7 @@ async function addHistoryItem(message: Message, position = 'prepend') {
 
   const clientId = document.createElement('span');
   clientId.className = 'font-medium w-1/3 text-left';
-  clientId.textContent = message.clientId + (message.clientId === client.auth.clientId ? ' (You)' : '');
+  clientId.textContent = message.clientId + (message.clientId === pubsubDeviceClient.auth.clientId ? ' (You)' : '');
   historyItem.appendChild(clientId);
 
   const timestamp = document.createElement('span');

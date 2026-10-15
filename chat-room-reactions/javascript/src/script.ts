@@ -1,10 +1,10 @@
-import * as Ably from 'ably';
-import { ChatClient, Room, RoomReactionEvent } from '@ably/chat';
+import { createClient } from '@ably/pubsub-device';
+import { createChatClient, Room, RoomReactionEvent } from '@ably/chat';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles.css';
 
-const realtimeClient = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   clientId: nanoid(),
   key: config.ABLY_KEY,
 });
@@ -12,7 +12,7 @@ const realtimeClient = new Ably.Realtime({
 let room: Room;
 
 async function initializeChat() {
-  const chatClient = new ChatClient(realtimeClient);
+  const chatClient = createChatClient(pubsubDeviceClient);
   const roomName = config.ROOM_NAME || 'chat-room-reactions';
   room = await chatClient.rooms.get(roomName);
 

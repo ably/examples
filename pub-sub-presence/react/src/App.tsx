@@ -1,18 +1,18 @@
-import { Realtime } from 'ably';
-import { AblyProvider, ChannelProvider, useAbly, usePresence, usePresenceListener } from 'ably/react';
+import { createClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, ChannelProvider, usePubSubClient, usePresence, usePresenceListener } from '@ably/pubsub-device/react';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
 import { useState } from 'react';
 import { config } from './config';
 import './styles/styles.css';
 
-const client = new Realtime({ key: config.ABLY_KEY, clientId: minifaker.firstName() });
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: minifaker.firstName() });
 const channelName = config.CHANNEL_NAME || 'pub-sub-presence';
 
 function PresenceList() {
   const [status, setStatus] = useState('Online');
-  const ably = useAbly();
-  const currentClientId = ably?.auth.clientId;
+  const pubsubDeviceClient = usePubSubClient();
+  const currentClientId = pubsubDeviceClient.auth.clientId;
 
   const { presenceData } = usePresenceListener(channelName);
   const { updateStatus } = usePresence(channelName, 'Online');
@@ -59,11 +59,11 @@ function PresenceList() {
 
 function App() {
   return (
-    <AblyProvider client={client}>
+    <PubSubClientProvider client={pubsubDeviceClient}>
       <ChannelProvider channelName={channelName}>
         <PresenceList />
       </ChannelProvider>
-    </AblyProvider>
+    </PubSubClientProvider>
   );
 }
 

@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import type { Message, RealtimeChannel, SummaryUniqueValues } from '@ably/pubsub-device';
 import { createAblyClient, getChannel } from './shared/ably';
 import { renderChart } from './shared/chart';
 import { renderController } from './shared/controller';
@@ -97,13 +97,13 @@ const VIEW_HTML = `
 `;
 
 let state: VoterState = 'enter-name';
-let channel: Ably.RealtimeChannel;
+let channel: RealtimeChannel;
 let clientId: string;
 let currentPollOptions: PollOption[] = [];
 let currentPollType: PollType = 'list';
 let currentPollSerial: string | null = null;
 let currentPollId: number | null = null;
-let currentSummary: Ably.SummaryUniqueValues | null = null;
+let currentSummary: SummaryUniqueValues | null = null;
 let myVote: string | null = null;
 
 let sessionId: string;
@@ -184,10 +184,10 @@ function connectAndWait(name: string, existingClientId?: string) {
   setState('waiting');
 }
 
-function handleMessage(msg: Ably.Message) {
+function handleMessage(msg: Message) {
   if (msg.name === 'poll') {
     const data = msg.data as PollMessage;
-    const summary = msg.annotations?.summary?.[VOTE_ANNOTATION_TYPE] as Ably.SummaryUniqueValues | undefined;
+    const summary = msg.annotations?.summary?.[VOTE_ANNOTATION_TYPE] as SummaryUniqueValues | undefined;
 
     if (msg.serial !== currentPollSerial) {
       // New poll (or rewound message after refresh).

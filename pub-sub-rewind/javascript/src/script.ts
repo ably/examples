@@ -1,5 +1,4 @@
-import * as Ably from 'ably';
-import type { Message } from 'ably';
+import { createClient, type Message, type RealtimeChannel } from '@ably/pubsub-device';
 import minifaker from 'minifaker';
 import './styles.css';
 import { config } from './config';
@@ -38,18 +37,18 @@ const preloadButton = document.getElementById('pre-load-odds') as HTMLButtonElem
 const channelName = config.CHANNEL_NAME || 'pub-sub-rewind';
 const landingPage = document.getElementById('landing-page');
 const game = document.getElementById('game');
-let channel: Ably.RealtimeChannel | null = null;
+let channel: RealtimeChannel | null = null;
 
 async function enterGame() {
   landingPage.style.display = 'none';
   game.style.display = 'block';
 
-  const client = new Ably.Realtime({
+  const pubsubDeviceClient = createClient({
     key: config.ABLY_KEY,
     clientId: minifaker.firstName(),
   });
 
-  channel = client.channels.get(channelName, {
+  channel = pubsubDeviceClient.channels.get(channelName, {
     params: { rewind: '4' },
   });
 
@@ -64,12 +63,12 @@ async function enterGame() {
 
 preloadButton.addEventListener('click', async () => {
   preloadButton.disabled = true;
-  const client = new Ably.Realtime({
+  const pubsubDeviceClient = createClient({
     key: config.ABLY_KEY,
     clientId: minifaker.firstName(),
   });
 
-  const channel = client.channels.get(channelName);
+  const channel = pubsubDeviceClient.channels.get(channelName);
 
   for (let i = 0; i < 4; i++) {
     const markets = ['homeWin', 'draw', 'awayWin'];

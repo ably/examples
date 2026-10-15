@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import { createClient, type ChannelMode, type PubSubClient, type RealtimeChannel } from '@ably/pubsub-device';
 import { Role } from './types';
 import { showError, clearError } from './errors';
 import { IS_SANDBOX, SANDBOX_ABLY_KEY } from '../config';
@@ -8,7 +8,7 @@ export function createAblyClient(
   sessionId: string,
   role: Role,
   extraParams?: Record<string, string>,
-): Ably.Realtime {
+): PubSubClient {
   // ── Authentication ──
   //
   // Real app: the client never sees an API key. It calls the server's `/auth`
@@ -20,7 +20,7 @@ export function createAblyClient(
   // Hosted docs sandbox ONLY: there is no server to call, so we fall back to a
   // raw API key embedded in the page. Do not do this with a real app, it's used here
   // purely so the live demo can run without a backend.
-  const client = new Ably.Realtime(
+  const pubsubDeviceClient = createClient(
     IS_SANDBOX
       ? { key: SANDBOX_ABLY_KEY, clientId }
       : {
@@ -30,17 +30,17 @@ export function createAblyClient(
         },
   );
 
-  client.connection.on('failed', (change) => {
+  pubsubDeviceClient.connection.on('failed', (change) => {
     const reason = change.reason;
     const detail = reason?.cause?.message || reason?.message || 'unknown error';
     showError(`Connection failed: ${detail}`);
   });
 
-  client.connection.on('connected', () => {
+  pubsubDeviceClient.connection.on('connected', () => {
     clearError();
   });
 
-  return client;
+  return pubsubDeviceClient;
 }
 
 // Channel modes are the client's declared intent, enforced by Ably. They're
@@ -48,7 +48,7 @@ export function createAblyClient(
 // attaches with annotation_publish only, so it can cast votes but never
 // receive the (much higher-volume) individual annotation stream the presenter
 // consumes, nor publish poll messages.
-const MODES_BY_ROLE: Record<Role, Ably.ChannelMode[]> = {
+const MODES_BY_ROLE: Record<Role, ChannelMode[]> = {
   // Admin publishes poll/control messages and subscribes for echo + summaries.
   // Also subscribes to per-annotation events to render the live suggest list.
   admin: ['publish', 'subscribe', 'annotation_subscribe'],
@@ -67,11 +67,11 @@ export function votingChannelName(sessionId: string): string {
   return `voting:${sessionId}`;
 }
 
-export function getChannel(client: Ably.Realtime, sessionId: string, role: Role): Ably.RealtimeChannel {
+export function getChannel(pubsubDeviceClient: PubSubClient, sessionId: string, role: Role): RealtimeChannel {
   // `rewind: 1` means a client that attaches mid-poll immediately receives the
   // current poll message (and its latest annotation summary), so late joiners
   // and page refreshes catch up without the admin re-publishing.
-  const channel = client.channels.get(votingChannelName(sessionId), {
+  const channel = pubsubDeviceClient.channels.get(votingChannelName(sessionId), {
     params: { rewind: '1' },
     modes: MODES_BY_ROLE[role],
   });

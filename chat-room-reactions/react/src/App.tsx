@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ChatClient, RoomReaction as ReactionInterface, RoomReactionEvent } from '@ably/chat';
+import { createChatClient, RoomReaction as ReactionInterface, RoomReactionEvent } from '@ably/chat';
 import { ChatClientProvider, ChatRoomProvider, useRoom, useRoomReactions } from '@ably/chat/react';
-import { Realtime } from 'ably';
+import { createClient } from '@ably/pubsub-device';
 import { config } from './config';
 import './styles/styles.css';
 
 const mockNames = ['Bob', 'Jane', 'John', 'Sammy'];
 const mockName = () => mockNames[Math.floor(Math.random() * mockNames.length)];
 
-const realtimeClient = new Realtime({ key: config.ABLY_KEY, clientId: mockName() });
-const chatClient = new ChatClient(realtimeClient);
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: mockName() });
+const chatClient = createChatClient(pubsubDeviceClient);
 
 function Chat() {
   const [reactions, setReactions] = useState<ReactionInterface[]>([]);

@@ -1,6 +1,6 @@
 // Components for displaying and managing raw annotation messages
 
-import type { Annotation } from 'ably';
+import type { Annotation } from '@ably/pubsub-device';
 import { findAnnotationType } from '../config';
 import { createBadge } from './badge';
 import { deleteAnnotation } from '../ably';

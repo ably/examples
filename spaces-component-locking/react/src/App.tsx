@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import { AblyProvider, ChannelProvider } from 'ably/react';
+import { PubSubClientProvider, ChannelProvider } from '@ably/pubsub-device/react';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
 import { nanoid } from 'nanoid';
-import { Realtime } from 'ably';
-import { SpaceProvider, SpacesProvider, useSpace } from '@ably/spaces/react';
-import Spaces from '@ably/spaces';
+import { createClient } from '@ably/pubsub-device';
+import { SpaceProvider, SpacesClientProvider, useSpace } from '@ably/spaces/react';
+import { createSpacesClient } from '@ably/spaces';
 import type { SpaceMember } from '@ably/spaces';
 import { AblyPoweredInput } from './components/AblyPoweredInput';
 import { config } from './config';
 import './styles/styles.css';
 
-const client = new Realtime({ key: config.ABLY_KEY, clientId: nanoid() });
-const spaces = new Spaces(client);
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: nanoid() });
+const spaces = createSpacesClient(pubsubDeviceClient);
 
 export type Member = Omit<SpaceMember, 'profileData'> & {
   profileData: { memberColor: string; memberName: string };
@@ -67,12 +67,12 @@ export default function App() {
   }, []);
 
   return (
-    <AblyProvider client={client}>
-      <SpacesProvider client={spaces}>
+    <PubSubClientProvider client={pubsubDeviceClient}>
+      <SpacesClientProvider client={spaces}>
         <SpaceProvider name={spaceName}>
           <ComponentLocking />
         </SpaceProvider>
-      </SpacesProvider>
-    </AblyProvider>
+      </SpacesClientProvider>
+    </PubSubClientProvider>
   );
 }

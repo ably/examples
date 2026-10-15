@@ -1,11 +1,11 @@
-import * as Ably from 'ably';
-import { ChatClient, Room } from '@ably/chat';
+import { createClient } from '@ably/pubsub-device';
+import { createChatClient, type ChatClient, Room } from '@ably/chat';
 import { config } from './config';
 import './styles.css';
 
 const mockNames = ['Bob', 'Jane', 'John', 'Sammy'];
 const mockName = () => mockNames[Math.floor(Math.random() * mockNames.length)];
-const realtimeClient = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   clientId: mockName(),
   key: config.ABLY_KEY,
 });
@@ -14,7 +14,7 @@ let chatClient: ChatClient;
 let room: Room;
 
 async function initializeChat() {
-  chatClient = new ChatClient(realtimeClient);
+  chatClient = createChatClient(pubsubDeviceClient);
 
   const roomName = config.ROOM_NAME || 'chat-room-messages';
   room = await chatClient.rooms.get(roomName);

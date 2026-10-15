@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useLocations, useMembers, useSpace, SpaceProvider, SpacesProvider } from '@ably/spaces/react';
+import { useLocations, useMembers, useSpace, SpaceProvider, SpacesClientProvider } from '@ably/spaces/react';
 import { type SpaceMember } from '@ably/spaces';
 import Spreadsheet from './components/Spreadsheet';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
-import Spaces from '@ably/spaces';
-import { Realtime } from 'ably';
+import { createSpacesClient } from '@ably/spaces';
+import { createClient } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles/styles.css';
@@ -23,8 +23,8 @@ type Member = Omit<SpaceMember, 'profileData' | 'location'> & {
 
 type UpdateLocationCallback = (location: Member['location']) => void;
 
-const client = new Realtime({ key: config.ABLY_KEY, clientId: nanoid() });
-const spaces = new Spaces(client);
+const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: nanoid() });
+const spaces = createSpacesClient(pubsubDeviceClient);
 
 function MemberLocationDemo() {
   /** 💡 Get a handle on a space instance 💡 */
@@ -59,10 +59,10 @@ export default function App() {
   }, []);
 
   return (
-    <SpacesProvider client={spaces}>
+    <SpacesClientProvider client={spaces}>
       <SpaceProvider name={spaceName}>
         <MemberLocationDemo />
       </SpaceProvider>
-    </SpacesProvider>
+    </SpacesClientProvider>
   );
 }

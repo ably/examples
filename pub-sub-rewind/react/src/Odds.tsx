@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import * as Ably from 'ably';
-import { AblyProvider, ChannelProvider, useChannel } from 'ably/react';
+import { createClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, ChannelProvider, useChannel } from '@ably/pubsub-device/react';
 import minifaker from 'minifaker';
 import { config } from './config';
 import 'minifaker/locales/en';
@@ -24,17 +24,17 @@ interface MatchOdds {
 export default function MatchWrapper() {
   const channelName = config.CHANNEL_NAME || 'match-odds-feed';
 
-  const client = new Ably.Realtime({
+  const pubsubDeviceClient = createClient({
     key: config.ABLY_KEY,
     clientId: minifaker.firstName()
   });
 
   return (
-    <AblyProvider client={client}>
+    <PubSubClientProvider client={pubsubDeviceClient}>
       <ChannelProvider channelName={channelName} options={{ params: { rewind: '4' } }}>
         <LiveMatch channelName={channelName} />
       </ChannelProvider>
-    </AblyProvider>
+    </PubSubClientProvider>
   );
 }
 

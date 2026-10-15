@@ -1,5 +1,5 @@
-import * as Ably from 'ably';
-import { AblyProvider, ChannelProvider } from 'ably/react';
+import { createClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, ChannelProvider } from '@ably/pubsub-device/react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
@@ -9,7 +9,7 @@ import AuctionRoom from './Auction';
 import Home from './Home';
 
 export default function App() {
-  const client = new Ably.Realtime({
+  const pubsubDeviceClient = createClient({
     key: config.ABLY_KEY,
     clientId: minifaker.firstName(),
   });
@@ -17,7 +17,7 @@ export default function App() {
   const channelName = config.CHANNEL_NAME || 'pub-sub-history';
 
   return (
-    <AblyProvider client={client}>
+    <PubSubClientProvider client={pubsubDeviceClient}>
       <ChannelProvider channelName={channelName}>
         <BrowserRouter>
           <Routes>
@@ -26,6 +26,6 @@ export default function App() {
           </Routes>
         </BrowserRouter>
       </ChannelProvider>
-    </AblyProvider>
+    </PubSubClientProvider>
   );
 }

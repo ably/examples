@@ -1,11 +1,11 @@
-import * as Ably from 'ably';
+import { createClient, type PubSubClient } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 
-let client: Ably.Realtime | null = null;
+let pubsubDeviceClient: PubSubClient | null = null;
 
 const connect = () => {
-  const newClient = new Ably.Realtime({
+  const newClient = createClient({
     key: config.ABLY_KEY,
     clientId: nanoid(),
   });
@@ -18,13 +18,13 @@ const connect = () => {
     console.log(`Connection state changed to: ${stateChange.current}`);
   });
 
-  client = newClient;
+  pubsubDeviceClient = newClient;
 };
 
 const disconnect = () => {
-  if (client) {
-    client.close();
-    client = null;
+  if (pubsubDeviceClient) {
+    pubsubDeviceClient.close();
+    pubsubDeviceClient = null;
   }
 };
 

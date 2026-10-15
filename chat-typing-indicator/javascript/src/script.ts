@@ -1,14 +1,14 @@
-import * as Ably from 'ably';
-import { ChatClient, Room, TypingOptions } from '@ably/chat';
+import { createClient } from '@ably/pubsub-device';
+import { createChatClient, Room, TypingOptions } from '@ably/chat';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 
 const names = ['Bob', 'Jane', 'John', 'Sammy'];
-const realtimeClient = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   clientId: names[Math.floor(Math.random() * names.length)] ?? nanoid(),
   key: config.ABLY_KEY,
 });
-const chatClient = new ChatClient(realtimeClient);
+const chatClient = createChatClient(pubsubDeviceClient);
 
 const typingOptions: TypingOptions = {
   heartbeatThrottleMs: 3000,

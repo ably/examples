@@ -1,6 +1,6 @@
 'use client'
 
-import * as Ably from 'ably';
+import { createClient } from '@ably/pubsub-device';
 import minifaker from 'minifaker';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -16,12 +16,12 @@ export default function Home() {
   const preloadOddsHistory = async () => {
     setIsLoading(true);
     const clientId = minifaker.firstName();
-    const client = new Ably.Realtime({
+    const pubsubDeviceClient = createClient({
       key: config.ABLY_KEY,
       clientId,
     });
 
-    const channel = client.channels.get(channelName);
+    const channel = pubsubDeviceClient.channels.get(channelName);
     const homeTeam = "Royal Knights";
     const awayTeam = "North Rangers";
 

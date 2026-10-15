@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import type { SummaryUniqueValues } from '@ably/pubsub-device';
 import { PollOption } from './types';
 import { CountDisplay, formatCount } from './format';
 
@@ -11,7 +11,7 @@ const COLORS = ['#ff5416', '#1a1a1a', '#6b6b6b', '#ffa07a', '#c9c5bd', '#ff7b47'
 export function renderChart(
   container: HTMLElement,
   options: PollOption[],
-  summary: Ably.SummaryUniqueValues | null,
+  summary: SummaryUniqueValues | null,
   display: CountDisplay = 'count',
 ): void {
   const totalVotes = options.reduce(

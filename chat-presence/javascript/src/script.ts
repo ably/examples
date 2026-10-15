@@ -1,14 +1,14 @@
-import * as Ably from 'ably';
-import { ChatClient, PresenceEvent, PresenceEventType, PresenceMember } from '@ably/chat';
+import { createClient } from '@ably/pubsub-device';
+import { createChatClient, PresenceEvent, PresenceEventType, PresenceMember } from '@ably/chat';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
 import { config } from './config';
 
-const realtimeClient = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   clientId: minifaker.firstName(),
   key: config.ABLY_KEY,
 });
-const chatClient = new ChatClient(realtimeClient);
+const chatClient = createChatClient(pubsubDeviceClient);
 
 async function initializeChat() {
   const roomName = config.ROOM_NAME || 'chat-presence';
@@ -22,7 +22,7 @@ async function initializeChat() {
     if (event.type === PresenceEventType.Enter) {
       await addCard(presenceMember);
 
-      if (presenceMember.clientId === realtimeClient.auth.clientId) {
+      if (presenceMember.clientId === pubsubDeviceClient.auth.clientId) {
         const button = document.createElement('button');
         button.className =
           'uk-btn uk-btn-md uk-btn-primary mb-4 rounded-[1998px] w-full min-w-[120px] border uk-border-primary';
@@ -44,7 +44,7 @@ async function initializeChat() {
       const card = document.getElementById(presenceMember.clientId);
       card?.remove();
     } else if (event.type === PresenceEventType.Update) {
-      if (presenceMember.clientId === realtimeClient.auth.clientId) {
+      if (presenceMember.clientId === pubsubDeviceClient.auth.clientId) {
         const button = document.getElementById('status-button');
         if (button) {
           button.textContent =

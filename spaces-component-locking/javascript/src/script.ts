@@ -1,5 +1,5 @@
-import Spaces, { Space, Lock, type SpaceMember } from '@ably/spaces';
-import { Realtime } from 'ably';
+import { createSpacesClient, Space, Lock, type SpaceMember } from '@ably/spaces';
+import { createClient } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import { createLockedFieldSvg } from './LockedField';
 import minifaker from 'minifaker';
@@ -22,7 +22,7 @@ const entries: Entry[] = [
   { label: 'Entry 3', name: 'entry3' },
 ];
 
-const client = new Realtime({
+const pubsubDeviceClient = createClient({
   clientId: nanoid(),
   key: config.ABLY_KEY,
 });
@@ -83,7 +83,7 @@ function buildForm() {
     inputCellContainer.appendChild(inputContainer);
     inputContainer.appendChild(formInput);
 
-    const channel = client.channels.get(`component-locking-${entry.name}`);
+    const channel = pubsubDeviceClient.channels.get(`component-locking-${entry.name}`);
 
     channel.subscribe('update', (message) => {
       const input = document.getElementById(entry.name) as HTMLInputElement;
@@ -102,7 +102,7 @@ function buildForm() {
 }
 
 async function connect() {
-  const spaces = new Spaces(client);
+  const spaces = createSpacesClient(pubsubDeviceClient);
   const spaceName = config.SPACE_NAME || 'spaces-component-locking';
   space = await spaces.get(spaceName);
 

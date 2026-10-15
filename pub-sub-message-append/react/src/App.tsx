@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { AblyProvider, ChannelProvider, useChannel, useConnectionStateListener } from 'ably/react';
-import { Realtime, Message } from 'ably';
+import { PubSubClientProvider, ChannelProvider, useChannel, useConnectionStateListener } from '@ably/pubsub-device/react';
+import { createClient, type Message } from '@ably/pubsub-device';
 import { Publisher } from './publisher';
 import { config } from './config';
 import './styles/styles.css';
@@ -9,7 +9,7 @@ import './styles/styles.css';
 // message append support enabled, see /docs/messages/updates-deletes#enable
 const CHANNEL_NAME = `ai:stream-${crypto.randomUUID()}`;
 
-const client = new Realtime({
+const pubsubDeviceClient = createClient({
   key: config.ABLY_KEY,
 });
 
@@ -141,11 +141,11 @@ const MessageAppendDemo: React.FC = () => {
 // Main App component with providers
 const App: React.FC = () => {
   return (
-    <AblyProvider client={client}>
+    <PubSubClientProvider client={pubsubDeviceClient}>
       <ChannelProvider channelName={CHANNEL_NAME}>
         <MessageAppendDemo />
       </ChannelProvider>
-    </AblyProvider>
+    </PubSubClientProvider>
   );
 };
 

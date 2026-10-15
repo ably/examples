@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import type { Annotation, Message, PubSubClient, RealtimeChannel, SummaryUniqueValues } from '@ably/pubsub-device';
 import { createAblyClient, getChannel } from './shared/ably';
 import { renderChart } from './shared/chart';
 import { displayName } from './shared/clientId';
@@ -106,8 +106,8 @@ const VIEW_HTML = `
 // ── State ──
 
 let state: AdminState = 'manage';
-let ablyClient: Ably.Realtime | null = null;
-let channel: Ably.RealtimeChannel | null = null;
+let pubsubDeviceClient: PubSubClient | null = null;
+let channel: RealtimeChannel | null = null;
 let sessionId: string;
 
 // Show runner state
@@ -119,8 +119,8 @@ let currentPollSerial: string | null = null;
 let currentPollId: number | null = null;
 let currentPollType: PollType = 'list';
 let currentPollOptions: PollOption[] = [];
-let currentSummary: Ably.SummaryUniqueValues | null = null;
-let suggestListener: ((a: Ably.Annotation) => void) | null = null;
+let currentSummary: SummaryUniqueValues | null = null;
+let suggestListener: ((a: Annotation) => void) | null = null;
 
 // Poll editor state
 let selectedShowId: number | null = null;
@@ -602,10 +602,10 @@ function populateJumpSelect() {
   }
 }
 
-function handleMessage(msg: Ably.Message) {
+function handleMessage(msg: Message) {
   if (msg.name === 'poll') {
     const data = msg.data as PollMessage;
-    const summary = msg.annotations?.summary?.[VOTE_ANNOTATION_TYPE] as Ably.SummaryUniqueValues | undefined;
+    const summary = msg.annotations?.summary?.[VOTE_ANNOTATION_TYPE] as SummaryUniqueValues | undefined;
 
     if (msg.serial !== currentPollSerial) {
       currentPollSerial = msg.serial!;
@@ -672,7 +672,7 @@ function renderAdminSuggestList(items: { text: string; from: string }[]) {
 
 function subscribeAdminSuggestions() {
   if (!channel || suggestListener) return;
-  const handler = (annotation: Ably.Annotation) => {
+  const handler = (annotation: Annotation) => {
     if (annotation.action === 'annotation.delete') return;
     const text = annotation.name;
     const cid = annotation.clientId;
@@ -842,8 +842,8 @@ async function connectToShow(
   const password = getAdminPassword();
 
   const clientId = `admin-${sessionId}`;
-  ablyClient = createAblyClient(clientId, sessionId, 'admin', { password });
-  channel = getChannel(ablyClient, sessionId, 'admin');
+  pubsubDeviceClient = createAblyClient(clientId, sessionId, 'admin', { password });
+  channel = getChannel(pubsubDeviceClient, sessionId, 'admin');
   channel.subscribe(handleMessage);
 
   setState(opts?.initialState ?? 'ready');
@@ -892,10 +892,10 @@ async function endShow() {
   }
 
   unsubscribeAdminSuggestions();
-  if (ablyClient) {
-    try { ablyClient.close(); } catch {}
+  if (pubsubDeviceClient) {
+    try { pubsubDeviceClient.close(); } catch {}
   }
-  ablyClient = null;
+  pubsubDeviceClient = null;
   channel = null;
 
   runningShowId = null;

@@ -10,7 +10,7 @@ If you are building AI token streaming, use the [Ably AI Transport SDK](/docs/ai
 
 Use the following components to implement message appending with the Pub/Sub SDK:
 
-- [`AblyProvider`](/docs/getting-started/react-hooks#ably-provider): initializes and manages a shared Ably client instance, passing it down through React context.
+- [`PubSubClientProvider`](/docs/getting-started/react-hooks#ably-provider): initializes and manages a shared Pub/Sub client instance, passing it down through React context.
 - [`ChannelProvider`](/docs/getting-started/react-hooks#channel-provider): manages the state and functionality of a specific channel via React context.
 - [`useChannel()`](/docs/getting-started/react-hooks#useChannel) hook: subscribes to messages with `message.create`, `message.append`, and `message.update` actions.
 - [`rewind`](/docs/channels/options/rewind) channel option: recovers history on reconnection, delivering historical messages as `message.update` events.

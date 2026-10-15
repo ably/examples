@@ -1,9 +1,9 @@
-import * as Ably from 'ably';
+import { createClient } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles.css';
 
-const client = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   clientId: nanoid(),
   key: config.ABLY_KEY,
 });
@@ -29,7 +29,7 @@ function getHeadlinesRemaining() {
 getHeadlinesRemaining();
 
 const channelName = config.CHANNEL_NAME || 'pub-sub-channel-messages';
-const channel = client.channels.get(channelName);
+const channel = pubsubDeviceClient.channels.get(channelName);
 const messagesDiv = document.getElementById('headlines');
 
 channel.subscribe((message) => {

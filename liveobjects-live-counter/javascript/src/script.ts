@@ -1,5 +1,5 @@
-import { Realtime } from 'ably';
-import { LiveCounter, LiveMap, LiveObjects, type PathObject } from 'ably/liveobjects';
+import { createClient } from '@ably/pubsub-device';
+import { LiveCounter, LiveMap, LiveObjects, type PathObject } from '@ably/pubsub-device/liveobjects';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles.css';
@@ -16,14 +16,14 @@ enum Color {
   blue = 'blue',
 }
 
-const client = new Realtime({
+const pubsubDeviceClient = createClient({
   clientId: nanoid(),
   key: config.ABLY_KEY,
   plugins: { LiveObjects },
 });
 
 const channelName = config.CHANNEL_NAME || 'objects-live-counter';
-const channel = client.channels.get(channelName, { modes: ['object_publish', 'object_subscribe'] });
+const channel = pubsubDeviceClient.channels.get(channelName, { modes: ['object_publish', 'object_subscribe'] });
 
 const colorCountDivs: Record<Color, HTMLElement | null> = {
   red: document.getElementById('count-red'),

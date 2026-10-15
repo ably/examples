@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import * as Ably from 'ably';
-import { AblyProvider, useConnectionStateListener } from 'ably/react';
+import { createClient, type PubSubClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, useConnectionStateListener } from '@ably/pubsub-device/react';
 import './styles/styles.css';
 import { config } from './config';
 
@@ -46,7 +46,7 @@ const StatusMessages = ({ messages, setMessages }: StatusMessagesProps) => {
 };
 
 export default function App() {
-  const [client, setClient] = useState<Ably.Realtime | null>(null);
+  const [pubsubDeviceClient, setPubsubDeviceClient] = useState<PubSubClient | null>(null);
   const [messages, setMessages] = useState<StatusMessage[]>([
     { id: 1, success: false, message: 'Client requests JWT from server' },
     { id: 2, success: false, message: 'Client initializes connection to Ably with generated JWT' },
@@ -58,7 +58,7 @@ export default function App() {
     setMessages((prevMessages) => prevMessages.map((msg) => (msg.id === 1 ? { ...msg, success: true } : msg)));
 
     // Initialize Ably client with JWT auth
-    const realtimeClient = new Ably.Realtime({
+    const pubsubDeviceClient = createClient({
       authCallback: async (_tokenParams, callback) => {
         try {
           const response = await fetch(config.AUTH_URL || 'http://localhost:3001/generate-jwt');
@@ -77,14 +77,14 @@ export default function App() {
     // Update second message
     setMessages((prevMessages) => prevMessages.map((msg) => (msg.id === 2 ? { ...msg, success: true } : msg)));
 
-    setClient(realtimeClient);
+    setPubsubDeviceClient(pubsubDeviceClient);
   };
 
-  if (client) {
+  if (pubsubDeviceClient) {
     return (
-      <AblyProvider client={client}>
+      <PubSubClientProvider client={pubsubDeviceClient}>
         <StatusMessages messages={messages} setMessages={setMessages} />
-      </AblyProvider>
+      </PubSubClientProvider>
     );
   }
 

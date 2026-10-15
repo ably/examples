@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { CipherKey, Realtime } from 'ably';
-import { AblyProvider, ChannelProvider, useChannel } from 'ably/react';
+import { createClient, Crypto, type CipherKey, type PubSubClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, ChannelProvider, useChannel } from '@ably/pubsub-device/react';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles/styles.css';
@@ -116,28 +116,28 @@ function DecodedMessages() {
 }
 
 export default function App() {
-  const [client, setClient] = useState<Realtime | null>(null);
+  const [pubsubDeviceClient, setPubsubDeviceClient] = useState<PubSubClient | null>(null);
   const [key, setKey] = useState<CipherKey | null>(null);
 
   useEffect(() => {
     const initializeAbly = async () => {
-      const generatedKey = await Realtime.Crypto.generateRandomKey();
-      const newClient = new Realtime({
+      const generatedKey = await Crypto.generateRandomKey();
+      const newClient = createClient({
         key: config.ABLY_KEY,
         clientId: nanoid(),
       });
 
       setKey(generatedKey);
-      setClient(newClient);
+      setPubsubDeviceClient(newClient);
     };
 
     initializeAbly();
   }, []);
 
-  if (!client || !key) return null;
+  if (!pubsubDeviceClient || !key) return null;
 
   return (
-    <AblyProvider client={client}>
+    <PubSubClientProvider client={pubsubDeviceClient}>
       {isEncrypted ? (
         <ChannelProvider channelName={channelName} options={{ cipher: { key } }}>
           <DecodedMessages />
@@ -147,6 +147,6 @@ export default function App() {
           <EncodedMessages />
         </ChannelProvider>
       )}
-    </AblyProvider>
+    </PubSubClientProvider>
   );
 }

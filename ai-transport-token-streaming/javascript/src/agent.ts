@@ -3,7 +3,7 @@
 // the client wakes it with an HTTP request. It runs in the browser here so the
 // example is self-contained, but the AI Transport SDK code is the same as a real
 // agent endpoint.
-import * as Ably from 'ably';
+import { createRealtimeClient } from '@ably/pubsub-server';
 import { createTransport } from '@ably/ai-transport';
 import { vercel } from '@ably/ai-transport/vercel';
 import { streamMockResponse } from './llm';
@@ -14,8 +14,8 @@ import { config } from './config';
 // signal stands in for the HTTP request's signal, which fires when the client
 // cancels the request.
 export const runAgent = async (channelName: string, requestId: string, signal: AbortSignal): Promise<void> => {
-  const ably = new Ably.Realtime({ key: config.ABLY_KEY, clientId: 'agent' });
-  const transport = createTransport({ client: ably, channelName, codec: vercel });
+  const pubsubRealtimeClient = createRealtimeClient({ key: config.ABLY_KEY, clientId: 'agent' });
+  const transport = createTransport({ client: pubsubRealtimeClient, channelName, codec: vercel });
   const headers = { requestId };
 
   try {
@@ -32,6 +32,6 @@ export const runAgent = async (channelName: string, requestId: string, signal: A
     throw error;
   } finally {
     await transport.close();
-    ably.close();
+    pubsubRealtimeClient.close();
   }
 };

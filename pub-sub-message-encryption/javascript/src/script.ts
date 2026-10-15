@@ -1,5 +1,4 @@
-import * as Ably from 'ably';
-import type { RealtimeChannel, Message } from 'ably';
+import { createClient, Crypto, type Message, type RealtimeChannel } from '@ably/pubsub-device';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles.css';
@@ -21,7 +20,7 @@ async function decryptedMessages() {
 }
 
 async function establishConnection(hasCipher = true) {
-  const client = new Ably.Realtime({
+  const pubsubDeviceClient = createClient({
     clientId: nanoid(),
     key: config.ABLY_KEY,
   });
@@ -29,7 +28,7 @@ async function establishConnection(hasCipher = true) {
   let options = {};
 
   if (hasCipher) {
-    const key = await Ably.Realtime.Crypto.generateRandomKey();
+    const key = await Crypto.generateRandomKey();
     options = {
       cipher: {
         key,
@@ -38,7 +37,7 @@ async function establishConnection(hasCipher = true) {
   }
 
   const channelName = config.CHANNEL_NAME || 'pub-sub-message-encryption';
-  const channel = client.channels.get(channelName, options);
+  const channel = pubsubDeviceClient.channels.get(channelName, options);
 
   return channel;
 }

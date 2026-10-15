@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Realtime } from 'ably';
-import { AblyProvider, useConnectionStateListener } from 'ably/react';
+import { createClient, type PubSubClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, useConnectionStateListener } from '@ably/pubsub-device/react';
 import { nanoid } from 'nanoid';
 import { config } from './config';
 import './styles/styles.css';
@@ -29,27 +29,27 @@ function ConnectionStateComponent({
 }
 
 export default function App() {
-  const [client, setClient] = useState<Realtime | null>(null);
+  const [pubsubDeviceClient, setPubsubDeviceClient] = useState<PubSubClient | null>(null);
   const [connectionState, setConnectionState] = useState('closed');
 
   useEffect(() => {
     if (connectionState === 'closed') {
-      setClient(null);
+      setPubsubDeviceClient(null);
     }
   }, [connectionState]);
 
   const connect = () => {
-    const newClient = new Realtime({
+    const newClient = createClient({
       key: config.ABLY_KEY,
       clientId: nanoid(),
     });
 
-    setClient(newClient);
+    setPubsubDeviceClient(newClient);
   };
 
   const disconnect = () => {
-    if (client) {
-      client.close();
+    if (pubsubDeviceClient) {
+      pubsubDeviceClient.close();
     }
   };
 
@@ -58,10 +58,10 @@ export default function App() {
       <div className="w-1/2 h-1/2 flex flex-col items-center space-y-4">
         <h2 className="text-md font-bold text-center mb-4">Connection State: {connectionState}</h2>
         <div className="flex justify-center space-x-2">
-          {client ? (
-            <AblyProvider client={client}>
+          {pubsubDeviceClient ? (
+            <PubSubClientProvider client={pubsubDeviceClient}>
               <ConnectionStateComponent onDisconnect={disconnect} setConnectionState={setConnectionState} />
-            </AblyProvider>
+            </PubSubClientProvider>
           ) : (
             <button
               id="connect"

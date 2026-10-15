@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import cors from 'cors';
-import Ably from 'ably';
+import { createHttpClient } from '@ably/pubsub-server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../../.env.local') });
@@ -18,11 +18,11 @@ app.use(
   }),
 );
 
-const ably = new Ably.Rest(process.env.VITE_ABLY_KEY || '');
+const pubsubHttpClient = createHttpClient(process.env.VITE_ABLY_KEY || '');
 
 app.get('/request-token', async (_req, res) => {
   try {
-    const tokenRequest = await ably.auth.requestToken({ clientId: 'example-client-id' });
+    const tokenRequest = await pubsubHttpClient.auth.requestToken({ clientId: 'example-client-id' });
     res.json(tokenRequest);
   } catch (error) {
     res.status(500).json({ error: 'Failed to generate token' });

@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import type { Annotation, Message, RealtimeChannel, SummaryUniqueValues } from '@ably/pubsub-device';
 import QRCode from 'qrcode';
 import { createAblyClient, getChannel } from './shared/ably';
 import { renderChart } from './shared/chart';
@@ -76,14 +76,14 @@ const VIEW_HTML = `
   </aside>
 `;
 
-let channel: Ably.RealtimeChannel | null = null;
+let channel: RealtimeChannel | null = null;
 let currentPollOptions: PollOption[] = [];
 let currentPollType: PollType = 'list';
 let currentPollSerial: string | null = null;
 let currentPollId: number | null = null;
-let currentSummary: Ably.SummaryUniqueValues | null = null;
-let suggestListener: ((a: Ably.Annotation) => void) | null = null;
-let voteListener: ((a: Ably.Annotation) => void) | null = null;
+let currentSummary: SummaryUniqueValues | null = null;
+let suggestListener: ((a: Annotation) => void) | null = null;
+let voteListener: ((a: Annotation) => void) | null = null;
 let acceptingSuggestions = false;
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement;
@@ -92,10 +92,10 @@ function setState(newState: PresenterState) {
   document.body.dataset.state = newState;
 }
 
-function handleMessage(msg: Ably.Message) {
+function handleMessage(msg: Message) {
   if (msg.name === 'poll') {
     const data = msg.data as PollMessage;
-    const summary = msg.annotations?.summary?.[VOTE_ANNOTATION_TYPE] as Ably.SummaryUniqueValues | undefined;
+    const summary = msg.annotations?.summary?.[VOTE_ANNOTATION_TYPE] as SummaryUniqueValues | undefined;
 
     if (msg.serial !== currentPollSerial) {
       currentPollOptions = data.options;
@@ -189,7 +189,7 @@ function renderResults() {
 function subscribeSuggestions() {
   if (!channel || suggestListener) return;
   acceptingSuggestions = true;
-  const handler = (annotation: Ably.Annotation) => {
+  const handler = (annotation: Annotation) => {
     if (!acceptingSuggestions) return;
     if (annotation.action === 'annotation.delete') return;
     const text = annotation.name;
@@ -214,7 +214,7 @@ function subscribeVotes() {
   // One bubble per individual vote annotation. This is the high-volume stream
   // the summary spares the voters from; the presenter opts in via
   // annotation_subscribe.
-  const handler = (annotation: Ably.Annotation) => {
+  const handler = (annotation: Annotation) => {
     if (annotation.action === 'annotation.delete') return;
     const optionId = annotation.name;
     const cid = annotation.clientId;

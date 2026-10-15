@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import { createClient, type Message } from '@ably/pubsub-device';
 import { SANDBOX_ABLY_KEY, SANDBOX_CHANNEL_SEED } from './config';
 import { votingChannelName } from './shared/ably';
 import demoShows from './demo-shows.json';
@@ -46,12 +46,12 @@ export async function runDemoHost() {
   const poll = pickDpadPoll();
   if (!poll) return;
 
-  const host = new Ably.Realtime({ key: SANDBOX_ABLY_KEY, clientId: 'demo-host' });
+  const host = createClient({ key: SANDBOX_ABLY_KEY, clientId: 'demo-host' });
   const channel = host.channels.get(channelName(), { modes: ['publish', 'subscribe'] });
 
   // Publishing returns void, so read the serial back from the echoed message —
   // the seed votes are annotations and need the poll's serial to attach to.
-  channel.subscribe('poll', (msg: Ably.Message) => {
+  channel.subscribe('poll', (msg: Message) => {
     const data = msg.data as PollMessage;
     if (msg.serial && data.pollId === poll.pollId) {
       channel.unsubscribe('poll');
@@ -91,7 +91,7 @@ function castSeedVote(poll: PollMessage, serial: string) {
   const opt = weightedPick(poll.options);
   const suffix = Math.random().toString(36).slice(2, 6);
   // `Guest-xxxx` so the presenter's displayName() shows "Guest" on the bubble.
-  const bot = new Ably.Realtime({ key: SANDBOX_ABLY_KEY, clientId: `Guest-${suffix}` });
+  const bot = createClient({ key: SANDBOX_ABLY_KEY, clientId: `Guest-${suffix}` });
   const channel = bot.channels.get(channelName(), { modes: ['annotation_publish'] });
   channel.annotations
     .publish(serial, { type: VOTE_ANNOTATION_TYPE, name: opt.id })

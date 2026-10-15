@@ -4,20 +4,20 @@
 // For AI token streaming, the AI Transport SDK handles this for you. See the
 // AI Transport token streaming example.
 
-import * as Ably from 'ably';
+import { createClient, type PubSubClient, type RealtimeChannel } from '@ably/pubsub-device';
 import { MockTextStream } from './stream';
 
 export class Publisher {
-  private client: Ably.Realtime;
-  private channel: Ably.RealtimeChannel;
+  private pubsubDeviceClient: PubSubClient;
+  private channel: RealtimeChannel;
   private source: MockTextStream;
 
   constructor(ablyKey: string, channelName: string) {
-    this.client = new Ably.Realtime({
+    this.pubsubDeviceClient = createClient({
       key: ablyKey,
       clientId: 'publisher',
     });
-    this.channel = this.client.channels.get(channelName);
+    this.channel = this.pubsubDeviceClient.channels.get(channelName);
     this.source = new MockTextStream();
   }
 
@@ -48,6 +48,6 @@ export class Publisher {
   }
 
   disconnect(): void {
-    this.client.close();
+    this.pubsubDeviceClient.close();
   }
 }

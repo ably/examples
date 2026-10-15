@@ -1,4 +1,4 @@
-import * as Ably from 'ably';
+import { createClient } from '@ably/pubsub-device';
 import { useNavigate } from 'react-router-dom';
 import minifaker from 'minifaker';
 import 'minifaker/locales/en';
@@ -17,11 +17,11 @@ export default function Home() {
     for (let i = 0; i < numBids; i++) {
       const clientId = minifaker.firstName();
 
-      const client = new Ably.Realtime({
+      const pubsubDeviceClient = createClient({
         key: import.meta.env.VITE_ABLY_KEY,
         clientId,
       });
-      const channel = client.channels.get(channelName);
+      const channel = pubsubDeviceClient.channels.get(channelName);
 
       const bidAmount = (lastBidAmount + Math.random() * 50).toFixed(2);
 
