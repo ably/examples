@@ -12,9 +12,9 @@ Use the following AI Transport SDK methods to implement token streaming:
 
 - [`createAgentSession()`](/docs/ai-transport/getting-started/core-sdk): creates the server-side session that publishes the response to the channel.
 - [`run.pipe()`](/docs/ai-transport/features/token-streaming): reads the model's output stream and appends each token to the channel message.
-- [`createClientSession()`](/docs/ai-transport/api/javascript/core/client-session): creates the client-side session that subscribes to the conversation.
-- [`session.createView()`](/docs/ai-transport/api/javascript/core/client-session): returns a view of the conversation that updates as tokens are appended.
-- [`view.send()`](/docs/ai-transport/api/javascript/core/client-session): publishes a user message and starts a run.
+- `createClientSession()`: creates the client-side session that subscribes to the conversation.
+- `session.createView()`: returns a view of the conversation that updates as tokens are appended.
+- `view.send()`: publishes a user message and starts a run.
 
 Find out more about [AI Transport](/docs/ai-transport) and [token streaming](/docs/ai-transport/features/token-streaming).
 
