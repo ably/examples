@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import * as Ably from 'ably';
-import { ChatClient, RoomOptions } from '@ably/chat';
+import { createClient } from '@ably/pubsub-device';
+import { createChatClient, RoomOptions } from '@ably/chat';
 import { ChatClientProvider } from '@ably/chat/react';
 import { AvatarProvider, ChatSettingsProvider, Sidebar, ThemeProvider } from '@ably/chat-react-ui-kit';
 import '@ably/chat-react-ui-kit/dist/style.css';
@@ -8,13 +8,13 @@ import 'minifaker/locales/en';
 import minifaker from 'minifaker';
 
 
-const ablyClient = new Ably.Realtime({
+const pubsubDeviceClient = createClient({
   key: import.meta.env.VITE_ABLY_KEY,
   clientId: minifaker.username(),
 });
 
 // Initialize the Chat client
-const chatClient = new ChatClient(ablyClient);
+const chatClient = createChatClient(pubsubDeviceClient);
 
 export default function App() {
   // State for rooms and active room
