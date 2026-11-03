@@ -28,14 +28,14 @@ const typingOptions: TypingOptions = {
 const Loading = () => <div>Loading...</div>;
 
 const ChatInput = () => {
-  const { keystroke, currentlyTyping } = useTyping({
+  const { keystroke, currentTypers } = useTyping({
     listener: (event: TypingSetEvent) => {
       console.log('Typing set event received: ', event);
     },
   });
   const { clientId } = useChatClient();
 
-  const typingClientIds = Array.from(currentlyTyping).filter((id) => id !== clientId);
+  const typingClientIds = currentTypers.map((typer) => typer.clientId).filter((id) => id !== clientId);
   const clientsTyping = typingClientIds.join(' and ');
   const typingIndicatorText = clientsTyping
     ? `${clientsTyping} ${typingClientIds.length === 1 ? 'is' : 'are'} typing`

@@ -49,8 +49,8 @@ export async function runDemoHost() {
   const host = createClient({ key: SANDBOX_ABLY_KEY, clientId: 'demo-host' });
   const channel = host.channels.get(channelName(), { modes: ['publish', 'subscribe'] });
 
-  // Publishing returns void, so read the serial back from the echoed message —
-  // the seed votes are annotations and need the poll's serial to attach to.
+  // The seed votes are annotations and need the poll's serial to attach to,
+  // which the echoed message carries.
   channel.subscribe('poll', (msg: Message) => {
     const data = msg.data as PollMessage;
     if (msg.serial && data.pollId === poll.pollId) {

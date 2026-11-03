@@ -40,6 +40,7 @@ app.get('/generate-jwt', async (_req, res) => {
       iat: currentTime /* current time in seconds */,
       exp: currentTime + 3600 /* time of expiration in seconds */,
       'x-ably-capability': '{"*":["*"]}',
+      'x-ably-clientId': 'example-client-id',
     };
     const base64Header = base64urlEncode(btoa(JSON.stringify(header)));
     const base64Claims = base64urlEncode(btoa(JSON.stringify(claims)));

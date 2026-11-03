@@ -25,7 +25,7 @@ async function initializeChat() {
 
   // Subscribe to room for anyone typing or updates on typing
   room.typing.subscribe((event) => {
-    const typingClientIds = Array.from(event.currentlyTyping).filter((id) => id !== chatClient.clientId);
+    const typingClientIds = event.currentTypers.map((typer) => typer.clientId).filter((id) => id !== chatClient.clientId);
     const clientsTyping = typingClientIds.join(' and ');
     const typingIndicator = document.getElementById('user-input-label');
 

@@ -7,6 +7,7 @@ import { config } from './config';
 const CHANNEL_NAME = `ai:stream-${crypto.randomUUID()}`;
 const pubsubDeviceClient = createClient({
   key: config.ABLY_KEY,
+  clientId: 'subscriber',
 });
 
 const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME);

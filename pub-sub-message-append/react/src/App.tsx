@@ -11,6 +11,7 @@ const CHANNEL_NAME = `ai:stream-${crypto.randomUUID()}`;
 
 const pubsubDeviceClient = createClient({
   key: config.ABLY_KEY,
+  clientId: 'subscriber',
 });
 
 const MessageAppendDemo: React.FC = () => {
