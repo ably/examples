@@ -1,6 +1,7 @@
 packages:
   - ai-transport-token-streaming/javascript
   - ai-transport-token-streaming/react
+  - ai-transport-use-chat/react
   - auth-generate-jwt/react
   - auth-generate-jwt/javascript
   - auth-generate-jwt/server

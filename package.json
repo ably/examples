@@ -9,6 +9,7 @@
   "scripts": {
     "ai-transport-token-streaming-javascript": "pnpm --filter ai-transport-token-streaming-javascript dev",
     "ai-transport-token-streaming-react": "pnpm --filter ai-transport-token-streaming-react dev",
+    "ai-transport-use-chat-react": "pnpm --filter ai-transport-use-chat-react dev",
     "auth-generate-jwt-javascript": "pnpm --filter auth-generate-jwt-javascript dev",
     "auth-generate-jwt-react": "pnpm --filter auth-generate-jwt-react dev",
     "auth-generate-jwt-server": "pnpm --filter auth-generate-jwt-server dev",
