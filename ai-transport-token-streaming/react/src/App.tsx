@@ -19,15 +19,19 @@ const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: 'user'
 // database rewinds to the serial it stored.
 const CHANNEL_OPTIONS = { params: { rewind: '100' } };
 
-const Chat: React.FC<{ onRemount: () => void }> = ({ onRemount }) => {
+interface ChatProps {
+  onRemount: () => void;
+  // Stands in for the HTTP request to the agent. Aborting it cancels the response.
+  agentRequest: React.MutableRefObject<AbortController | undefined>;
+}
+
+const Chat: React.FC<ChatProps> = ({ onRemount, agentRequest }) => {
   const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME);
   // The client publishes the user's message through an adaptor on the channel.
   const adaptor = React.useMemo(() => vercelAdaptor(channel), [channel]);
   const [messages, setMessages] = React.useState<UIMessage[]>([]);
   const [streaming, setStreaming] = React.useState(false);
   const [ready, setReady] = React.useState(false);
-  // Stands in for the HTTP request to the agent. Aborting it cancels the response.
-  const agentRequest = React.useRef<AbortController | undefined>(undefined);
 
   // Put a message in the list by id, so each fuller state of a response replaces the last one.
   const upsert = React.useCallback((message: UIMessage) => {
@@ -135,6 +139,8 @@ const App: React.FC = () => {
   // Refresh remounts the chat. The channel is detached first, so the new chat's
   // attach rewinds the channel again.
   const [generation, setGeneration] = React.useState(0);
+  // Held outside the chat, so Stop still reaches a response that started before Refresh.
+  const agentRequest = React.useRef<AbortController | undefined>(undefined);
 
   const refresh = async () => {
     await pubsubDeviceClient.channels.get(CHANNEL_NAME).detach();
@@ -144,7 +150,7 @@ const App: React.FC = () => {
   return (
     <PubSubClientProvider client={pubsubDeviceClient}>
       <ChannelProvider key={generation} channelName={CHANNEL_NAME} options={CHANNEL_OPTIONS}>
-        <Chat onRemount={refresh} />
+        <Chat onRemount={refresh} agentRequest={agentRequest} />
       </ChannelProvider>
     </PubSubClientProvider>
   );
