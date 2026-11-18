@@ -4,19 +4,21 @@ Stream AI/LLM responses to clients in realtime using the [Ably AI Transport SDK]
 
 AI Transport streams a response by appending tokens to one channel message as the model generates them. Every subscribed client receives each token as it arrives, and a client that joins late, refreshes, or reconnects receives the response so far, then the rest of it live.
 
-This example uses the transport through the React provider and hook. The model is mocked so the example runs without a model provider key, and the agent runs in the browser so the example is self-contained. The AI Transport SDK code is the same as a production integration, where the agent runs on your server and the token stream comes from your model provider, for example `streamText(...).toUIMessageStream()` from the Vercel AI SDK.
+This example uses the AI Transport SDK with React, under `PubSubClientProvider` and `ChannelProvider` from `@ably/pubsub-device/react`. The model is mocked so the example runs without a model provider key, and the agent runs in the browser so the example is self-contained. The AI Transport SDK code is the same as a production integration, where the agent runs on your server and the token stream comes from your model provider, for example `streamText(...).toUIMessageStream()` from the Vercel AI SDK.
+
+The example has no database, so the client [rewinds](/docs/channels/options/rewind#number) the channel by message count to load the conversation. An application with a database [rewinds the channel to the serial it stored](/docs/ai-transport/conversation/history#joining).
 
 ## Resources
 
 Use the following AI Transport SDK methods to implement token streaming:
 
-- [`createTransport()`](/docs/ai-transport/api/javascript/transport/transport#create-transport): creates a transport for the conversation's channel with the [Vercel codec](/docs/ai-transport/api/javascript/vercel/codec).
-- [`transport.pipe()`](/docs/ai-transport/api/javascript/transport/transport#pipe): reads the model's output stream on the agent and appends each token to the channel message.
-- [`transport.send()`](/docs/ai-transport/api/javascript/transport/transport#send): publishes the user's message, and the `abort` event the agent sends when a response is cancelled.
-- [`TransportProvider`](/docs/ai-transport/api/react/transport-provider) and [`useTransport()`](/docs/ai-transport/api/react/use-transport): create the transport for the conversation's channel and make it available to the component.
-- [`transport.subscribe()`](/docs/ai-transport/api/javascript/transport/transport#subscribe): receives every message on the channel, with the channel's history replayed first, so a client that refreshes sees the response so far.
+- [`vercelAdaptor()`](/docs/ai-transport/api/javascript/vercel#vercel-adaptor): wraps the conversation's channel, so the agent and the client can publish Vercel AI SDK events on it.
+- [`adaptor.pipe()`](/docs/ai-transport/api/javascript/agent-adaptor#pipe): reads the model's output stream on the agent and appends each token to the channel message.
+- [`adaptor.send()`](/docs/ai-transport/api/javascript/agent-adaptor#send): publishes the user's message, and the `abort` event the agent sends when a response is cancelled.
+- [`vercelDecoder()`](/docs/ai-transport/api/javascript/vercel#vercel-decoder): turns each message the channel delivers back into Vercel AI SDK events. Subscribe [`decoder.receive`](/docs/ai-transport/api/javascript/decoder#receive) to the channel, and receive the events with [`decoder.onEvent()`](/docs/ai-transport/api/javascript/decoder#on-event).
+- [`ChannelProvider`](/docs/getting-started/react#step-2-channel-provider): provides the channel with its rewind option. Under `ChannelProvider`, subscribing does not attach the channel, so the component subscribes the decoder and then calls `channel.attach()`.
 
-Find out more about [AI Transport](/docs/ai-transport) and [token streaming](/docs/ai-transport/streaming/token-streaming).
+Find out more about [AI Transport](/docs/ai-transport) and [token streaming](/docs/ai-transport/conversation/token-streaming).
 
 ## Getting started
 
