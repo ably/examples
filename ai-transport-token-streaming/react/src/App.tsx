@@ -1,9 +1,8 @@
 import React from 'react';
 import { createClient } from '@ably/pubsub-device';
-import { PubSubClientProvider } from '@ably/pubsub-device/react';
-import { untilEvent, type Delivery } from '@ably/ai-transport';
-import { TransportProvider, useTransport } from '@ably/ai-transport/react';
-import { vercel, type VercelEvent } from '@ably/ai-transport/vercel';
+import { ChannelProvider, PubSubClientProvider } from '@ably/pubsub-device/react';
+import type { Delivery } from '@ably/ai-transport';
+import { vercelAdaptor, vercelDecoder, type VercelEvent } from '@ably/ai-transport/vercel';
 import type { UIMessage, UIMessageChunk } from 'ai';
 import { runAgent } from './agent';
 import { config } from './config';
@@ -15,13 +14,15 @@ const CHANNEL_NAME = `ai:token-streaming-${crypto.randomUUID()}`;
 
 const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: 'user' });
 
-// This example has no store of its own, so a new subscription replays the whole
-// channel before live messages. An app with a store replays from the serial it
-// stored with `fromSerial`.
-const allHistory = untilEvent<VercelEvent>(() => false);
+// This example has no database, so the channel rewinds by message count: as it
+// attaches, it delivers the last 100 messages, then live messages. An app with a
+// database rewinds to the serial it stored.
+const CHANNEL_OPTIONS = { params: { rewind: '100' } };
 
 const Chat: React.FC<{ onRemount: () => void }> = ({ onRemount }) => {
-  const { transport } = useTransport<VercelEvent>();
+  const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME);
+  // The client publishes the user's message through an adaptor on the channel.
+  const adaptor = React.useMemo(() => vercelAdaptor(channel), [channel]);
   const [messages, setMessages] = React.useState<UIMessage[]>([]);
   const [streaming, setStreaming] = React.useState(false);
   const [ready, setReady] = React.useState(false);
@@ -35,44 +36,47 @@ const Chat: React.FC<{ onRemount: () => void }> = ({ onRemount }) => {
     );
   }, []);
 
-  // Subscribe once the transport exists, replaying the channel's history first.
-  // A response that streamed while the page was away is restored, and one still
-  // streaming carries on.
+  // Subscribe a decoder, then attach the channel, which applies the rewind. A
+  // response that streamed while the page was away is restored, and one still
+  // streaming carries on. Each run gets a new decoder, because one from an
+  // earlier run has already seen the messages the rewind delivers again.
   React.useEffect(() => {
-    if (!transport) return;
     const merge = createMerge(upsert);
     // The requestIds of the responses still streaming.
     const open = new Set<string>();
+    const decoder = vercelDecoder();
+    decoder.onEvent(({ event, message }: Delivery<VercelEvent>) => {
+      if (event === undefined) return;
+      if (event.type === 'user-message') {
+        upsert(event.message);
+        return;
+      }
+      const requestId = String(message.extras?.headers?.requestId ?? '');
+      if (event.type === 'start') open.add(requestId);
+      if (event.type === 'finish' || event.type === 'abort') open.delete(requestId);
+      setStreaming(open.size > 0);
+      merge(event as UIMessageChunk, requestId);
+    });
+    decoder.onError((error) => console.error('decode failed', error));
 
-    const subscription = transport.subscribe(
-      ({ event, message }: Delivery<VercelEvent>) => {
-        if (event === undefined) return;
-        if (event.type === 'user-message') {
-          upsert(event.message);
-          return;
-        }
-        const requestId = String(message.extras?.headers?.requestId ?? '');
-        if (event.type === 'start') open.add(requestId);
-        if (event.type === 'finish' || event.type === 'abort') open.delete(requestId);
-        setStreaming(open.size > 0);
-        merge(event as UIMessageChunk, requestId);
-      },
-      { history: { replay: allHistory } },
-    );
-    subscription.replayed.then(() => setReady(true)).catch(() => setReady(false));
-    return () => subscription();
-  }, [transport, upsert]);
+    // Under ChannelProvider, subscribing does not attach the channel.
+    channel
+      .subscribe(decoder.receive)
+      .then(() => channel.attach())
+      .then(() => setReady(true))
+      .catch((error) => console.error('attach failed', error));
+    return () => channel.unsubscribe(decoder.receive);
+  }, [channel, upsert]);
 
   const handlePrompt = async () => {
-    if (!transport) return;
     const message: UIMessage = {
       id: crypto.randomUUID(),
       role: 'user',
       parts: [{ type: 'text', text: 'What is Ably AI Transport?' }],
     };
-    // Publish the user message to the transport, then wake the agent. The user
+    // Publish the user message to the channel, then wake the agent. The user
     // message comes back to every client, this one included, as a delivery.
-    await transport.send({ type: 'user-message', message }, { headers: { requestId: message.id } });
+    await adaptor.send({ type: 'user-message', message }, { headers: { requestId: message.id } });
     // In production this POSTs the channel name and requestId to your agent
     // endpoint, which reads the prompt from the channel. Here it runs the
     // in-browser agent directly.
@@ -127,16 +131,21 @@ const Chat: React.FC<{ onRemount: () => void }> = ({ onRemount }) => {
 };
 
 const App: React.FC = () => {
-  // Keep one client for the page. `generation` keys the transport provider, so
-  // Refresh remounts it: the provider closes the old transport, and the new one
-  // replays the channel's history.
+  // Keep one client for the page. `generation` keys the channel provider, so
+  // Refresh remounts the chat. The channel is detached first, so the new chat's
+  // attach rewinds the channel again.
   const [generation, setGeneration] = React.useState(0);
+
+  const refresh = async () => {
+    await pubsubDeviceClient.channels.get(CHANNEL_NAME).detach();
+    setGeneration((n) => n + 1);
+  };
 
   return (
     <PubSubClientProvider client={pubsubDeviceClient}>
-      <TransportProvider key={generation} channelName={CHANNEL_NAME} codec={vercel}>
-        <Chat onRemount={() => setGeneration((n) => n + 1)} />
-      </TransportProvider>
+      <ChannelProvider key={generation} channelName={CHANNEL_NAME} options={CHANNEL_OPTIONS}>
+        <Chat onRemount={refresh} />
+      </ChannelProvider>
     </PubSubClientProvider>
   );
 };

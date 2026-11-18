@@ -63,7 +63,7 @@
     "spaces-member-location-react": "pnpm --filter spaces-member-location-react dev"
   },
   "dependencies": {
-    "@ably/ai-transport": "~0.11.0",
+    "@ably/ai-transport": "~1.0.0",
     "@ably/chat": "~2.0.0",
     "@ably/chat-react-ui-kit": "~0.4.0",
     "@ably/pubsub-device": "~3.2.0",

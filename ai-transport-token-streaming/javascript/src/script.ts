@@ -1,6 +1,6 @@
 import { createClient } from '@ably/pubsub-device';
-import { createTransport, untilEvent, type Delivery, type Transport } from '@ably/ai-transport';
-import { vercel, type VercelEvent } from '@ably/ai-transport/vercel';
+import type { Delivery } from '@ably/ai-transport';
+import { vercelAdaptor, vercelDecoder, type VercelEvent } from '@ably/ai-transport/vercel';
 import type { UIMessage, UIMessageChunk } from 'ai';
 import { runAgent } from './agent';
 import { config } from './config';
@@ -14,15 +14,17 @@ const promptButton = document.getElementById('prompt-button') as HTMLButtonEleme
 const stopButton = document.getElementById('stop-button') as HTMLButtonElement;
 const refreshButton = document.getElementById('refresh-button') as HTMLButtonElement;
 
-// One client for the page's lifetime. The transport is rebuilt on refresh.
+// One client for the page's lifetime. The decoder is rebuilt on refresh.
 const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: 'user' });
 
-// This example has no store of its own, so a new subscription replays the whole
-// channel before live messages. An app with a store replays from the serial it
-// stored with `fromSerial`.
-const allHistory = untilEvent<VercelEvent>(() => false);
+// This example has no database, so the channel rewinds by message count: as it
+// attaches, it delivers the last 100 messages, then live messages. An app with a
+// database rewinds to the serial it stored.
+const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME, { params: { rewind: '100' } });
+// The client publishes the user's message through an adaptor on the channel.
+const adaptor = vercelAdaptor(channel);
 
-let transport: Transport<VercelEvent>;
+let decoder: ReturnType<typeof vercelDecoder>;
 let messages: UIMessage[] = [];
 let merge: ReturnType<typeof createMerge>;
 // The requestIds of the responses still streaming.
@@ -74,18 +76,22 @@ const apply = ({ event, message }: Delivery<VercelEvent>) => {
   render();
 };
 
-// Create a transport for the channel and subscribe, replaying the channel's
-// history first. Called on load and on refresh: a response that streamed while
-// the page was away is restored, and one still streaming carries on.
+// Subscribe a new decoder, which attaches the channel and so applies the rewind.
+// Called on load and on refresh: a response that streamed while the page was
+// away is restored, and one still streaming carries on.
 const connect = () => {
   ready = false;
   messages = [];
   streaming.clear();
   merge = createMerge(upsert);
-  transport = createTransport({ client: pubsubDeviceClient, channelName: CHANNEL_NAME, codec: vercel });
-  transport
-    .subscribe(apply, { history: { replay: allHistory } })
-    .replayed.then(() => {
+  // A decoder from before a refresh has already seen the messages the rewind
+  // delivers again, so each subscription gets a new one.
+  decoder = vercelDecoder();
+  decoder.onEvent(apply);
+  decoder.onError((error) => console.error('decode failed', error));
+  channel
+    .subscribe(decoder.receive)
+    .then(() => {
       ready = true;
       render();
     })
@@ -102,9 +108,9 @@ const handlePrompt = async () => {
     role: 'user',
     parts: [{ type: 'text', text: 'What is Ably AI Transport?' }],
   };
-  // Publish the user message to the transport, then wake the agent. The user
+  // Publish the user message to the channel, then wake the agent. The user
   // message comes back to every client, this one included, as a delivery.
-  await transport.send({ type: 'user-message', message }, { headers: { requestId: message.id } });
+  await adaptor.send({ type: 'user-message', message }, { headers: { requestId: message.id } });
   // In production this POSTs the channel name and requestId to your agent
   // endpoint, which reads the prompt from the channel. Here it runs the
   // in-browser agent directly.
@@ -116,11 +122,12 @@ const handleStop = () => {
   agentRequest?.abort();
 };
 
-// Simulate a page refresh: close the transport and build a fresh one. It replays
-// the channel's history, so the conversation is restored after the view
+// Simulate a page refresh: unsubscribe the decoder and detach the channel, so
+// the next attach rewinds again. The conversation is restored after the view
 // briefly clears, as reloading the page does.
 const refresh = async () => {
-  await transport.close();
+  channel.unsubscribe(decoder.receive);
+  await channel.detach();
   connect();
 };
 

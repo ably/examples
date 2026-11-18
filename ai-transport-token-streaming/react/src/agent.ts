@@ -4,8 +4,7 @@
 // example is self-contained, but the AI Transport SDK code is the same as a real
 // agent endpoint.
 import { createRealtimeClient } from '@ably/pubsub-server';
-import { createTransport } from '@ably/ai-transport';
-import { vercel } from '@ably/ai-transport/vercel';
+import { vercelAdaptor } from '@ably/ai-transport/vercel';
 import { streamMockResponse } from './llm';
 import { config } from './config';
 
@@ -15,23 +14,22 @@ import { config } from './config';
 // cancels the request.
 export const runAgent = async (channelName: string, requestId: string, signal: AbortSignal): Promise<void> => {
   const pubsubRealtimeClient = createRealtimeClient({ key: config.ABLY_KEY, clientId: 'agent' });
-  const transport = createTransport({ client: pubsubRealtimeClient, channelName, codec: vercel });
+  const adaptor = vercelAdaptor(pubsubRealtimeClient.channels.get(channelName));
   const headers = { requestId };
 
   try {
     // In production, stream from your model provider instead:
     //   const result = streamText({ model, messages, abortSignal: signal });
-    //   await transport.pipe(result.toUIMessageStream({ generateMessageId: () => crypto.randomUUID() }), { signal, headers });
-    await transport.pipe(streamMockResponse(crypto.randomUUID(), signal), { signal, headers });
+    //   await adaptor.pipe(result.toUIMessageStream({ generateMessageId: () => crypto.randomUUID() }), { signal, headers });
+    await adaptor.pipe(streamMockResponse(crypto.randomUUID(), signal), { signal, headers });
   } catch (error) {
     // The request was cancelled, so tell every client the response has ended.
     if (signal.aborted) {
-      await transport.send({ type: 'abort' }, { headers });
+      await adaptor.send({ type: 'abort' }, { headers });
       return;
     }
     throw error;
   } finally {
-    await transport.close();
     pubsubRealtimeClient.close();
   }
 };
