@@ -7,6 +7,7 @@
   },
   "packageManager": "pnpm@10.34.6",
   "scripts": {
+    "ai-transport-ag-ui-react": "pnpm --filter ai-transport-ag-ui-react dev",
     "ai-transport-openai-react": "pnpm --filter ai-transport-openai-react dev",
     "ai-transport-token-streaming-javascript": "pnpm --filter ai-transport-token-streaming-javascript dev",
     "ai-transport-token-streaming-react": "pnpm --filter ai-transport-token-streaming-react dev",
