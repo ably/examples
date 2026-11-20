@@ -81,7 +81,9 @@ async function run(channelName: string, input: RunAgentInput): Promise<void> {
       runMockAgent({ input, signal: controller.signal, onEnd: (message) => (reply = message) }),
       { headers },
     );
-    if (reply) {
+    // A cancelled run has no result, so store nothing for it. A page that loads
+    // later replays it from the stored serial, up to its cancelled outcome.
+    if (reply && !controller.signal.aborted) {
       recordMessages(channelName, [reply], serial);
     }
   } catch (error) {
