@@ -29,6 +29,7 @@
     "chat-ui-app": "pnpm --filter chat-ui-app dev",
     "chat-ui-chat-window": "pnpm --filter chat-ui-chat-window dev",
     "chat-ui-sidebar": "pnpm --filter chat-ui-sidebar dev",
+    "liveobjects-canvas-javascript": "pnpm --filter liveobjects-canvas-javascript dev",
     "liveobjects-canvas-react": "pnpm --filter liveobjects-canvas-react dev",
     "liveobjects-live-counter-javascript": "pnpm --filter liveobjects-live-counter-javascript dev",
     "liveobjects-live-map-javascript": "pnpm --filter liveobjects-live-map-javascript dev",

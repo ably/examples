@@ -1,0 +1,11 @@
+{
+  "name": "liveobjects-canvas-javascript",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  }
+}

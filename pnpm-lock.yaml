@@ -199,6 +199,8 @@ importers:
 
   chat-ui-sidebar/react: {}
 
+  liveobjects-canvas/javascript: {}
+
   liveobjects-canvas/react: {}
 
   liveobjects-live-counter/javascript: {}
