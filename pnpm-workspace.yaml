@@ -21,6 +21,7 @@ packages:
   - chat-ui-app/react
   - chat-ui-chat-window/react
   - chat-ui-sidebar/react
+  - liveobjects-canvas/react
   - liveobjects-live-counter/javascript
   - liveobjects-live-map/javascript
   - pub-sub-channel-messages/react
