@@ -1,0 +1,8 @@
+// GET /api/conversation?channel=<channelName>
+// Returns the stored messages, and the serial the client rewinds the channel from.
+import { loadConversation } from './store';
+
+export const GET = (request: Request): Response => {
+  const channelName = new URL(request.url).searchParams.get('channel') ?? '';
+  return Response.json(loadConversation(channelName));
+};
