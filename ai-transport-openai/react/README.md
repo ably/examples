@@ -4,22 +4,24 @@ Stream OpenAI Responses API output to every client over an Ably channel, using t
 
 Without AI Transport, the agent's HTTP endpoint forwards each Responses API event in the HTTP response to the request that sent the prompt, so only the tab that sent it sees the response, and a reload or a dropped connection loses it. With AI Transport, the agent publishes the Responses API's own stream events on the conversation's Ably channel with the OpenAI adaptor, and each client reads them back with the OpenAI decoder. The response outlives the request, so a tab that reloads during a response replays it from the channel, and every tab subscribed to the conversation shows the same response.
 
-This example mirrors the [OpenAI quickstart](/docs/ai-transport/get-started/openai). The model is mocked so the example runs without an OpenAI API key, and the agent's HTTP endpoint runs in the browser behind a fake server so the example is self-contained. The AI Transport SDK code is the same as a production integration, where the agent's HTTP endpoint runs on your server and the events come from `client.responses.create({ stream: true })`.
+This example mirrors the [OpenAI quickstart](/docs/ai-transport/get-started/openai). The model is mocked so the example runs without an OpenAI API key. The AI Transport SDK code is the same as a production integration, where the events come from `client.responses.create({ stream: true })`.
 
-Select the prompt to stream a response. While it streams:
+The server code is in `src/server/`. The example has no server, so `routes.ts` replaces `window.fetch` and sends the client's requests for `/api/agent` and `/api/conversation` to handlers that run in the browser. The client calls `fetch` as it would in production:
 
-- Select **Reload** to remount the chat as a page reload does. The chat loads the stored conversation, then rewinds the channel to the stored serial, so it replays the response so far and then follows it live.
-- Select **Stop** to end the response. The Stop button publishes a cancel message, which the agent receives on the channel. The agent aborts the model call and publishes an `error` event, so every client sees the response end.
+- `POST /api/agent` publishes the prompt to the channel, streams the response, and saves both to the store with their [serials](/docs/ai-transport/conversation/history#store-serial). The client aborts the request to stop the response. The Responses API has no event for a stopped response, so the agent publishes an `error` event, which ends the response on every client.
+- `GET /api/conversation` returns the stored items and serial. The client renders the items, then [rewinds the channel from the serial](/docs/ai-transport/conversation/history#joining) to receive everything after it, including a response that is still streaming.
+
+The store is held in memory, so it survives the Refresh button but not a reload of the page.
 
 ## Resources
 
 Use the following methods to stream Responses API output with AI Transport:
 
-- [`openaiAdaptor()`](/docs/ai-transport/api/javascript/openai#openai-adaptor): creates the agent adaptor that publishes the Responses API's events on the conversation's channel.
-- [`adaptor.send()`](/docs/ai-transport/api/javascript/agent-adaptor#send): publishes the user's input items, so every client shows them, and returns the serial the agent stores with them.
-- [`adaptor.pipe()`](/docs/ai-transport/api/javascript/agent-adaptor#pipe): streams the response's events to the channel, and returns the serial of the last message it published.
-- [`openaiDecoder()`](/docs/ai-transport/api/javascript/openai#openai-decoder): decodes the channel's messages back into Responses API events, so the client builds the response's text from its `response.output_text.delta` events.
-- [`rewind`](/docs/ai-transport/conversation/history#catch-up): replays the messages after the stored serial as the channel attaches.
+- [`openaiAdaptor()`](/docs/ai-transport/api/javascript/openai#openai-adaptor): wraps the conversation's channel, so the agent can publish the Responses API's events on it.
+- [`adaptor.pipeEach()`](/docs/ai-transport/api/javascript/agent-adaptor#pipe-each): reads the response's events on the agent, writes each one to the channel, and hands back each event with its serial, so the agent can save the response as far as it streamed.
+- [`adaptor.send()`](/docs/ai-transport/api/javascript/agent-adaptor#send): publishes the user's input items, and the `error` event the agent sends when a response is stopped. It returns the serial of each.
+- [`openaiDecoder()`](/docs/ai-transport/api/javascript/openai#openai-decoder): turns each message the channel delivers back into Responses API events, so the client builds the response's text from its `response.output_text.delta` events. Subscribe [`decoder.receive`](/docs/ai-transport/api/javascript/decoder#receive) to the channel, and receive the events with [`decoder.onEvent()`](/docs/ai-transport/api/javascript/decoder#on-event).
+- [`ChannelProvider`](/docs/getting-started/react#step-2-channel-provider): provides the channel with the `rewind` param set to the stored serial. Under `ChannelProvider`, subscribing does not attach the channel, so the component subscribes the decoder and then calls `channel.attach()`.
 
 Find out more about [OpenAI Responses with AI Transport](/docs/ai-transport/frameworks/openai), including how to [run tools](/docs/ai-transport/frameworks/openai#tools).
 

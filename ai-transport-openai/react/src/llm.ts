@@ -1,7 +1,7 @@
 // Fake LLM
 // Streams a canned response as the `ResponseStreamEvent`s that the OpenAI SDK
 // yields for `client.responses.create({ stream: true })`. Because the events are
-// the same, the agent that pipes them (see agent.ts) is the same as a production
+// the same, the agent that pipes them (see server/agent.ts) is the same as a production
 // integration. Only the source of the tokens is mocked.
 import type {
   Response,
