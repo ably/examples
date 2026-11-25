@@ -8,8 +8,8 @@ export interface Entry {
   id: string;
   role: 'user' | 'assistant' | 'notice';
   text: string;
-  // Whether the reply is still streaming, so its text deltas apply to it.
-  streaming?: boolean;
+  // The request a reply answers, while it streams, so its text deltas apply to it.
+  requestId?: string;
 }
 
 export const endsReply = (event: AnthropicEvent): boolean => event.type === 'message_stop' || event.type === 'error';
@@ -29,33 +29,32 @@ export function toEntries(messages: MessageParam[]): Entry[] {
   });
 }
 
-// Apply an update to the latest reply that is still streaming. Text deltas carry
-// a block index rather than the message's id, and replies run one at a time.
-const updateReply = (entries: Entry[], update: (reply: Entry) => Entry): Entry[] => {
-  const reply = [...entries].reverse().find((entry) => entry.streaming);
-  return reply ? entries.map((entry) => (entry === reply ? update(entry) : entry)) : entries;
-};
+// Apply an update to the reply that is streaming for a request. Text deltas carry
+// a block index rather than the message's id, so the request's id, from the
+// message's headers, says which reply they belong to.
+const updateReply = (entries: Entry[], requestId: string, update: (reply: Entry) => Entry): Entry[] =>
+  entries.map((entry) => (entry.requestId === requestId ? update(entry) : entry));
 
-export function mergeEvent(entries: Entry[], event: AnthropicEvent): Entry[] {
+export function mergeEvent(entries: Entry[], event: AnthropicEvent, requestId: string): Entry[] {
   switch (event.type) {
     case 'input':
       return [...entries, ...toEntries(event.messages)];
     case 'message_start':
-      return [...entries, { id: event.message.id, role: 'assistant', text: '', streaming: true }];
+      return [...entries, { id: event.message.id, role: 'assistant', text: '', requestId }];
     case 'content_block_delta': {
       // A page that joins during a reply receives the block's text so far as one delta.
       const { delta } = event;
       if (delta.type !== 'text_delta') {
         return entries;
       }
-      return updateReply(entries, (reply) => ({ ...reply, text: reply.text + delta.text }));
+      return updateReply(entries, requestId, (reply) => ({ ...reply, text: reply.text + delta.text }));
     }
     case 'message_stop':
-      return updateReply(entries, (reply) => ({ ...reply, streaming: false }));
+      return updateReply(entries, requestId, (reply) => ({ ...reply, requestId: undefined }));
     case 'error':
       // An error ends the reply that is streaming, if any, and shows its message.
       return [
-        ...updateReply(entries, (reply) => ({ ...reply, streaming: false })),
+        ...updateReply(entries, requestId, (reply) => ({ ...reply, requestId: undefined })),
         { id: crypto.randomUUID(), role: 'notice', text: event.error.message },
       ];
     default:
