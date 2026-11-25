@@ -2,11 +2,11 @@ import React from 'react';
 import { createClient } from '@ably/pubsub-device';
 import { ChannelProvider, PubSubClientProvider } from '@ably/pubsub-device/react';
 import type { Delivery } from '@ably/ai-transport';
-import { vercelAdaptor, vercelDecoder, type VercelEvent } from '@ably/ai-transport/vercel';
+import { vercelDecoder, type VercelEvent } from '@ably/ai-transport/vercel';
 import type { UIMessage, UIMessageChunk } from 'ai';
-import { runAgent } from './agent';
 import { config } from './config';
 import { createMerge } from './merge';
+import type { Conversation } from './server/store';
 import './styles/styles.css';
 
 // Generate a unique channel name for this demo.
@@ -14,22 +14,16 @@ const CHANNEL_NAME = `ai:token-streaming-${crypto.randomUUID()}`;
 
 const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: 'user' });
 
-// This example has no database, so the channel rewinds by message count: as it
-// attaches, it delivers the last 100 messages, then live messages. An app with a
-// database rewinds to the serial it stored.
-const CHANNEL_OPTIONS = { params: { rewind: '100' } };
-
 interface ChatProps {
+  initialMessages: UIMessage[];
   onRemount: () => void;
-  // Stands in for the HTTP request to the agent. Aborting it cancels the response.
+  // The open request to the agent. Aborting it stops the response.
   agentRequest: React.MutableRefObject<AbortController | undefined>;
 }
 
-const Chat: React.FC<ChatProps> = ({ onRemount, agentRequest }) => {
+const Chat: React.FC<ChatProps> = ({ initialMessages, onRemount, agentRequest }) => {
   const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME);
-  // The client publishes the user's message through an adaptor on the channel.
-  const adaptor = React.useMemo(() => vercelAdaptor(channel), [channel]);
-  const [messages, setMessages] = React.useState<UIMessage[]>([]);
+  const [messages, setMessages] = React.useState<UIMessage[]>(initialMessages);
   const [streaming, setStreaming] = React.useState(false);
   const [ready, setReady] = React.useState(false);
 
@@ -50,14 +44,20 @@ const Chat: React.FC<ChatProps> = ({ onRemount, agentRequest }) => {
     const open = new Set<string>();
     const decoder = vercelDecoder();
     decoder.onEvent(({ event, message }: Delivery<VercelEvent>) => {
-      if (event === undefined) return;
+      if (event === undefined) {
+        return;
+      }
       if (event.type === 'user-message') {
         upsert(event.message);
         return;
       }
       const requestId = String(message.extras?.headers?.requestId ?? '');
-      if (event.type === 'start') open.add(requestId);
-      if (event.type === 'finish' || event.type === 'abort') open.delete(requestId);
+      if (event.type === 'start') {
+        open.add(requestId);
+      }
+      if (event.type === 'finish' || event.type === 'abort') {
+        open.delete(requestId);
+      }
       setStreaming(open.size > 0);
       merge(event as UIMessageChunk, requestId);
     });
@@ -78,14 +78,23 @@ const Chat: React.FC<ChatProps> = ({ onRemount, agentRequest }) => {
       role: 'user',
       parts: [{ type: 'text', text: 'What is Ably AI Transport?' }],
     };
-    // Publish the user message to the channel, then wake the agent. The user
-    // message comes back to every client, this one included, as a delivery.
-    await adaptor.send({ type: 'user-message', message }, { headers: { requestId: message.id } });
-    // In production this POSTs the channel name and requestId to your agent
-    // endpoint, which reads the prompt from the channel. Here it runs the
-    // in-browser agent directly.
-    agentRequest.current = new AbortController();
-    await runAgent(CHANNEL_NAME, message.id, agentRequest.current.signal);
+    // The agent publishes the prompt to the channel, so it reaches every client,
+    // this one included, then streams the response. The request stays open until
+    // the response ends.
+    const controller = new AbortController();
+    agentRequest.current = controller;
+    try {
+      await fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channelName: CHANNEL_NAME, message }),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        console.error('agent request failed', error);
+      }
+    }
   };
 
   const stop = () => {
@@ -135,23 +144,44 @@ const Chat: React.FC<ChatProps> = ({ onRemount, agentRequest }) => {
 };
 
 const App: React.FC = () => {
-  // Keep one client for the page. `generation` keys the channel provider, so
-  // Refresh remounts the chat. The channel is detached first, so the new chat's
-  // attach rewinds the channel again.
+  // Keep one client for the page. Refresh unmounts the chat, detaches the
+  // channel and loads the conversation again, so the new chat's attach rewinds
+  // the channel from the newly stored serial.
   const [generation, setGeneration] = React.useState(0);
+  const [stored, setStored] = React.useState<Conversation>();
   // Held outside the chat, so Stop still reaches a response that started before Refresh.
   const agentRequest = React.useRef<AbortController | undefined>(undefined);
 
+  React.useEffect(() => {
+    let current = true;
+    fetch(`/api/conversation?channel=${encodeURIComponent(CHANNEL_NAME)}`)
+      .then((response) => response.json() as Promise<Conversation>)
+      .then((conversation) => current && setStored(conversation))
+      .catch((error) => console.error('load failed', error));
+    return () => {
+      current = false;
+    };
+  }, [generation]);
+
+  // With no stored serial yet, the channel attaches without a rewind.
+  const serial = stored?.serial;
+  const options = React.useMemo(() => (serial ? { params: { rewind: serial } } : undefined), [serial]);
+
   const refresh = async () => {
+    setStored(undefined);
     await pubsubDeviceClient.channels.get(CHANNEL_NAME).detach();
     setGeneration((n) => n + 1);
   };
 
   return (
     <PubSubClientProvider client={pubsubDeviceClient}>
-      <ChannelProvider key={generation} channelName={CHANNEL_NAME} options={CHANNEL_OPTIONS}>
-        <Chat onRemount={refresh} agentRequest={agentRequest} />
-      </ChannelProvider>
+      {stored ? (
+        <ChannelProvider channelName={CHANNEL_NAME} options={options}>
+          <Chat initialMessages={stored.messages} onRemount={refresh} agentRequest={agentRequest} />
+        </ChannelProvider>
+      ) : (
+        <p className="max-w-6xl mx-auto p-5 mt-4 font-sans text-gray-400">Loading the conversation...</p>
+      )}
     </PubSubClientProvider>
   );
 };

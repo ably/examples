@@ -1,10 +1,12 @@
+// Start the fake server before the page sends its first request.
+import './server/routes';
 import { createClient } from '@ably/pubsub-device';
 import type { Delivery } from '@ably/ai-transport';
-import { vercelAdaptor, vercelDecoder, type VercelEvent } from '@ably/ai-transport/vercel';
+import { vercelDecoder, type VercelEvent } from '@ably/ai-transport/vercel';
 import type { UIMessage, UIMessageChunk } from 'ai';
-import { runAgent } from './agent';
 import { config } from './config';
 import { createMerge } from './merge';
+import type { Conversation } from './server/store';
 
 // Generate a unique channel name for this demo.
 const CHANNEL_NAME = `ai:token-streaming-${crypto.randomUUID()}`;
@@ -17,20 +19,15 @@ const refreshButton = document.getElementById('refresh-button') as HTMLButtonEle
 // One client for the page's lifetime. The decoder is rebuilt on refresh.
 const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: 'user' });
 
-// This example has no database, so the channel rewinds by message count: as it
-// attaches, it delivers the last 100 messages, then live messages. An app with a
-// database rewinds to the serial it stored.
-const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME, { params: { rewind: '100' } });
-// The client publishes the user's message through an adaptor on the channel.
-const adaptor = vercelAdaptor(channel);
+const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME);
 
-let decoder: ReturnType<typeof vercelDecoder>;
+let decoder: ReturnType<typeof vercelDecoder> | undefined;
 let messages: UIMessage[] = [];
 let merge: ReturnType<typeof createMerge>;
 // The requestIds of the responses still streaming.
 const streaming = new Set<string>();
 let ready = false;
-// Stands in for the HTTP request to the agent. Aborting it cancels the response.
+// The open request to the agent. Aborting it stops the response.
 let agentRequest: AbortController | undefined;
 
 const render = () => {
@@ -76,30 +73,34 @@ const apply = ({ event, message }: Delivery<VercelEvent>) => {
   render();
 };
 
-// Subscribe a new decoder, which attaches the channel and so applies the rewind.
-// Called on load and on refresh: a response that streamed while the page was
-// away is restored, and one still streaming carries on.
-const connect = () => {
+// Render the stored conversation, then subscribe a new decoder, which attaches
+// the channel and rewinds it from the stored serial. Called on load and on
+// refresh: a response that streamed while the page was away is restored, and
+// one still streaming carries on.
+const load = async () => {
   ready = false;
   messages = [];
   streaming.clear();
   merge = createMerge(upsert);
-  // A decoder from before a refresh has already seen the messages the rewind
-  // delivers again, so each subscription gets a new one.
-  decoder = vercelDecoder();
-  decoder.onEvent(apply);
-  decoder.onError((error) => console.error('decode failed', error));
-  channel
-    .subscribe(decoder.receive)
-    .then(() => {
-      ready = true;
-      render();
-    })
-    .catch((error) => {
-      responseEl.className = 'text-red-500';
-      responseEl.textContent = `Failed to load the conversation: ${String(error)}`;
-    });
   render();
+  try {
+    const response = await fetch(`/api/conversation?channel=${encodeURIComponent(CHANNEL_NAME)}`);
+    const stored = (await response.json()) as Conversation;
+    messages = stored.messages;
+    // With no stored serial yet, the channel attaches without a rewind.
+    if (stored.serial) await channel.setOptions({ params: { rewind: stored.serial } });
+    // A decoder from before a refresh has already seen the messages the rewind
+    // delivers again, so each subscription gets a new one.
+    decoder = vercelDecoder();
+    decoder.onEvent(apply);
+    decoder.onError((error) => console.error('decode failed', error));
+    await channel.subscribe(decoder.receive);
+    ready = true;
+    render();
+  } catch (error) {
+    responseEl.className = 'text-red-500';
+    responseEl.textContent = `Failed to load the conversation: ${String(error)}`;
+  }
 };
 
 const handlePrompt = async () => {
@@ -108,14 +109,21 @@ const handlePrompt = async () => {
     role: 'user',
     parts: [{ type: 'text', text: 'What is Ably AI Transport?' }],
   };
-  // Publish the user message to the channel, then wake the agent. The user
-  // message comes back to every client, this one included, as a delivery.
-  await adaptor.send({ type: 'user-message', message }, { headers: { requestId: message.id } });
-  // In production this POSTs the channel name and requestId to your agent
-  // endpoint, which reads the prompt from the channel. Here it runs the
-  // in-browser agent directly.
-  agentRequest = new AbortController();
-  await runAgent(CHANNEL_NAME, message.id, agentRequest.signal);
+  // The agent publishes the prompt to the channel, so it reaches every client,
+  // this one included, then streams the response. The request stays open until
+  // the response ends.
+  const controller = new AbortController();
+  agentRequest = controller;
+  try {
+    await fetch('/api/agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channelName: CHANNEL_NAME, message }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (!controller.signal.aborted) console.error('agent request failed', error);
+  }
 };
 
 const handleStop = () => {
@@ -126,13 +134,13 @@ const handleStop = () => {
 // the next attach rewinds again. The conversation is restored after the view
 // briefly clears, as reloading the page does.
 const refresh = async () => {
-  channel.unsubscribe(decoder.receive);
+  if (decoder) channel.unsubscribe(decoder.receive);
   await channel.detach();
-  connect();
+  await load();
 };
 
 promptButton.onclick = handlePrompt;
 stopButton.onclick = handleStop;
 refreshButton.onclick = refresh;
 
-connect();
+void load();
