@@ -2,11 +2,12 @@
 // In production the client's requests to /api go to your server. This example
 // has no server, so they go to the handlers in this folder, which run in the
 // browser. Every other request goes to the network.
-import { POST } from './agent';
+import { cancel, POST } from './agent';
 import { GET } from './conversation';
 
 const routes: Record<string, (request: Request) => Response | Promise<Response>> = {
   'POST /api/agent': POST,
+  'POST /api/agent/cancel': cancel,
   'GET /api/conversation': GET,
 };
 

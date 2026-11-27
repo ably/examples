@@ -1,5 +1,5 @@
 // GET /api/conversation?channel=<channelName>
-// Returns the stored messages, and the serial the client rewinds the channel from.
+// Returns the stored thread, which the chat loads before it joins a run in progress.
 import { loadConversation } from './store';
 
 export const GET = (request: Request): Response => {

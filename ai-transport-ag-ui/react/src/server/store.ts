@@ -1,11 +1,12 @@
 // A stand-in for your database. It is held in memory, so it survives the
-// example's Refresh button but not a reload of the page.
+// example's Reload button, which remounts the page, but not a real reload.
 import type { Message } from '@ag-ui/core';
 
 export interface Thread {
   messages: Message[];
-  // The serial of the last channel message the stored messages include. A
-  // client rewinds the channel from it, and receives every message after it.
+  // The serial of the channel message that ended the last stored run. A tab that
+  // loads the thread reads the channel's messages after it, such as the run in
+  // progress.
   serial?: string;
 }
 

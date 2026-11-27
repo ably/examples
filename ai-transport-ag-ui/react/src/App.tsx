@@ -1,191 +1,166 @@
 import React from 'react';
-import { createClient } from '@ably/pubsub-device';
-import { ChannelProvider, PubSubClientProvider } from '@ably/pubsub-device/react';
-import type { Delivery } from '@ably/ai-transport';
-import { agUiDecoder, type AGUIEvent } from '@ably/ai-transport/ag-ui';
-import { EventType, type RunAgentInput } from '@ag-ui/core';
+import type { Message } from '@ag-ui/client';
+import { createClient, type PubSubClient } from '@ably/pubsub-device';
 import { config } from './config';
-import { type Entry, endsRun, mergeEvent, toEntries } from './merge';
-import type { Thread } from './server/store';
+import { ThreadAgent } from './join';
 import './styles/styles.css';
 
-// Generate a unique channel name for this demo. It is also the thread's id.
-const CHANNEL_NAME = `ai:ag-ui-${crypto.randomUUID()}`;
+// AG-UI's id for the conversation. Each page load starts a new thread.
+const THREAD_ID = `ag-ui-${crypto.randomUUID()}`;
 
 const PROMPT = 'How does AI Transport work with AG-UI?';
 
-const pubsubDeviceClient = createClient({ key: config.ABLY_KEY, clientId: 'user' });
+const Chat: React.FC<{ client: PubSubClient; threadId: string }> = ({ client, threadId }) => {
+  // The channel that the agent publishes the thread's runs on.
+  const channel = React.useMemo(() => client.channels.get(`ai:${threadId}`), [client, threadId]);
+  // A ThreadAgent from join.ts. It POSTs each run to the agent's HTTP endpoint,
+  // /api/agent, and reads the run from the thread's channel.
+  const agent = React.useMemo(() => new ThreadAgent({ url: '/api/agent', threadId, channel }), [channel, threadId]);
+  const [messages, setMessages] = React.useState<ReadonlyArray<Readonly<Message>>>([]);
+  // True until the join ends: the stored thread is shown, and any run in progress has streamed to its end.
+  const [loading, setLoading] = React.useState(true);
+  // True while a run streams, whether this tab sent it or joined it.
+  const [running, setRunning] = React.useState(false);
+  const [error, setError] = React.useState<Error>();
 
-interface ChatProps {
-  initialEntries: Entry[];
-  onRemount: () => void;
-  // The open request to the agent. Aborting it stops the run.
-  agentRequest: React.MutableRefObject<AbortController | undefined>;
-}
-
-const Chat: React.FC<ChatProps> = ({ initialEntries, onRemount, agentRequest }) => {
-  const channel = pubsubDeviceClient.channels.get(CHANNEL_NAME);
-  const [entries, setEntries] = React.useState<Entry[]>(initialEntries);
-  const [streaming, setStreaming] = React.useState(false);
-  const [ready, setReady] = React.useState(false);
-
-  // Subscribe a decoder, then attach the channel, which applies the rewind. A
-  // run that streamed while the page was away is restored, and one still in
-  // progress carries on. Each run gets a new decoder, because one from an
-  // earlier run has already seen the messages the rewind delivers again.
   React.useEffect(() => {
-    // The runIds of the runs still in progress.
-    const open = new Set<string>();
-    const decoder = agUiDecoder();
-    decoder.onEvent(({ event, message }: Delivery<AGUIEvent>) => {
-      if (event === undefined) {
-        return;
-      }
-      const runId = String(message.extras?.headers?.runId ?? '');
-      if (event.type === EventType.RUN_STARTED) {
-        open.add(runId);
-      }
-      if (endsRun(event)) {
-        open.delete(runId);
-      }
-      setStreaming(open.size > 0);
-      setEntries((prev) => mergeEvent(prev, event));
+    let current = true;
+    let runId: string | undefined;
+    const { unsubscribe } = agent.subscribe({
+      onMessagesChanged: ({ messages }) => setMessages([...messages]),
+      // The tab that sent the run reads its runId from the run's input, and a
+      // tab that joined the run reads it from RUN_STARTED.
+      onRunInitialized: ({ input }) => {
+        runId = input.runId;
+      },
+      onRunStartedEvent: ({ event }) => {
+        runId = event.runId;
+        setRunning(true);
+      },
+      onRunFinalized: () => setRunning(false),
+      // abortRun() ends the run in this tab only, with a RUN_ERROR whose code is
+      // abort, so ask the cancel endpoint to stop the agent too.
+      onRunErrorEvent: ({ event }) => {
+        if (event.code !== 'abort') return;
+        void fetch('/api/agent/cancel', { method: 'POST', body: JSON.stringify({ runId }) });
+      },
     });
-    decoder.onError((error) => console.error('decode failed', error));
 
-    // Under ChannelProvider, subscribing does not attach the channel.
-    channel
-      .subscribe(decoder.receive)
-      .then(() => channel.attach())
-      .then(() => setReady(true))
-      .catch((error) => console.error('attach failed', error));
-    return () => channel.unsubscribe(decoder.receive);
-  }, [channel]);
-
-  const handlePrompt = async () => {
-    const input: RunAgentInput = {
-      threadId: CHANNEL_NAME,
-      runId: crypto.randomUUID(),
-      messages: [{ id: crypto.randomUUID(), role: 'user', content: PROMPT }],
-      tools: [],
-      context: [],
+    // Show the stored thread, then the runs after it from the channel.
+    const join = async () => {
+      const response = await fetch(`/api/conversation?channel=${encodeURIComponent(channel.name)}`);
+      const stored = (await response.json()) as { messages: Message[]; serial?: string };
+      if (!current) return;
+      agent.setMessages(stored.messages);
+      // Set a new controller, so readRunsAfter() can react to its abort signal if abortRun() is called.
+      agent.abortController = new AbortController();
+      // connect() reads the stored serial from forwardedProps.
+      await agent.connectAgent({ forwardedProps: { serial: stored.serial } });
     };
-    // The agent publishes the run's input to the channel, so the user's message
-    // reaches every client, this one included, then streams the run. The request
-    // stays open until the run ends.
-    const controller = new AbortController();
-    agentRequest.current = controller;
+    join()
+      .catch((err: Error) => current && setError(err))
+      .finally(() => current && setLoading(false));
+
+    return () => {
+      current = false;
+      unsubscribe();
+      // Stop reading a run in this tab. The agent keeps running.
+      void agent.detachActiveRun();
+    };
+  }, [agent, channel]);
+
+  const send = async () => {
+    setError(undefined);
+    setRunning(true);
+    agent.addMessage({ id: crypto.randomUUID(), role: 'user', content: PROMPT });
     try {
-      await fetch('/api/agent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ channelName: CHANNEL_NAME, input }),
-        signal: controller.signal,
-      });
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        console.error('agent request failed', error);
-      }
+      await agent.runAgent();
+    } catch (err) {
+      setError(err as Error);
+    } finally {
+      setRunning(false);
     }
   };
-
-  // The agent finishes a stopped run with a cancelled outcome, which reaches every client.
-  const stop = () => {
-    agentRequest.current?.abort();
-  };
+  const busy = loading || running;
 
   return (
-    <div className="max-w-6xl mx-auto p-5 font-sans">
-      <div className="mt-4 mb-2 flex justify-end">
-        <button onClick={onRemount} className="text-xs bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600">
-          Refresh
-        </button>
-      </div>
+    <>
       {/* flex-col-reverse keeps the scroll position at the newest message as it streams.
           mb-auto keeps the content at the top until it fills the box. */}
       <div className="p-4 border border-gray-300 rounded-lg bg-gray-50 h-40 overflow-y-auto mb-4 flex flex-col-reverse">
         <div className="mb-auto">
-          {entries.length === 0 ? (
+          {messages.length === 0 ? (
             <p className="text-gray-400">Select the prompt below to start a run.</p>
           ) : (
-            entries.map((entry) =>
-              entry.role === 'notice' ? (
-                <p key={entry.id} className="mb-3 text-sm text-gray-500 italic">
-                  {entry.text}
-                </p>
-              ) : (
-                <div key={entry.id} className="mb-3 whitespace-pre-wrap text-base leading-relaxed">
-                  <span className="font-bold capitalize">{entry.role}: </span>
-                  {entry.text}
-                </div>
-              ),
-            )
+            messages.map((message) => (
+              <div key={message.id} className="mb-3 whitespace-pre-wrap text-base leading-relaxed">
+                <span className="font-bold capitalize">{message.role}: </span>
+                {typeof message.content === 'string' ? message.content : null}
+              </div>
+            ))
           )}
+          {error && <p className="text-red-500">{error.message}</p>}
         </div>
       </div>
 
       <div className="flex gap-2">
         <button
-          onClick={handlePrompt}
-          disabled={!ready || streaming}
+          onClick={() => void send()}
+          disabled={busy}
           className={`px-3 py-2 text-sm border rounded-md transition-colors ${
-            !ready || streaming
+            busy
               ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
               : 'bg-white hover:bg-blue-50 border-gray-300 hover:border-blue-300 cursor-pointer'
           }`}
         >
           {PROMPT}
         </button>
-        {streaming && (
-          <button onClick={stop} className="px-3 py-2 text-sm bg-blue-500 text-white rounded-md hover:bg-blue-600">
+        {running && (
+          <button
+            onClick={() => agent.abortRun()}
+            className="px-3 py-2 text-sm bg-blue-500 text-white rounded-md hover:bg-blue-600"
+          >
             Stop
           </button>
         )}
       </div>
-    </div>
+    </>
   );
 };
 
-const App: React.FC = () => {
-  // Keep one client for the page. Refresh unmounts the chat, detaches the
-  // channel and loads the thread again, so the new chat's attach rewinds
-  // the channel from the newly stored serial.
-  const [generation, setGeneration] = React.useState(0);
-  const [stored, setStored] = React.useState<Thread>();
-  // Held outside the chat, so Stop still reaches a run that started before Refresh.
-  const agentRequest = React.useRef<AbortController | undefined>(undefined);
+// The page creates the browser's Ably client, and shows the chat once the client exists.
+const Page: React.FC = () => {
+  const [client, setClient] = React.useState<PubSubClient>();
 
   React.useEffect(() => {
-    let current = true;
-    fetch(`/api/conversation?channel=${encodeURIComponent(CHANNEL_NAME)}`)
-      .then((response) => response.json() as Promise<Thread>)
-      .then((thread) => current && setStored(thread))
-      .catch((error) => console.error('load failed', error));
-    return () => {
-      current = false;
-    };
-  }, [generation]);
+    const realtime = createClient({ key: config.ABLY_KEY, clientId: 'user' });
+    setClient(realtime);
+    // Closing the client also detaches the thread's channel.
+    return () => realtime.close();
+  }, []);
 
-  // With no stored serial yet, the channel attaches without a rewind.
-  const serial = stored?.serial;
-  const options = React.useMemo(() => (serial ? { params: { rewind: serial } } : undefined), [serial]);
+  if (!client) return null;
 
-  const refresh = async () => {
-    setStored(undefined);
-    await pubsubDeviceClient.channels.get(CHANNEL_NAME).detach();
-    setGeneration((n) => n + 1);
-  };
+  return <Chat client={client} threadId={THREAD_ID} />;
+};
+
+const App: React.FC = () => {
+  // `generation` keys the page, so Reload mounts a fresh one.
+  const [generation, setGeneration] = React.useState(0);
 
   return (
-    <PubSubClientProvider client={pubsubDeviceClient}>
-      {stored ? (
-        <ChannelProvider channelName={CHANNEL_NAME} options={options}>
-          <Chat initialEntries={toEntries(stored.messages)} onRemount={refresh} agentRequest={agentRequest} />
-        </ChannelProvider>
-      ) : (
-        <p className="max-w-6xl mx-auto p-5 mt-4 font-sans text-gray-400">Loading the thread...</p>
-      )}
-    </PubSubClientProvider>
+    <div className="max-w-6xl mx-auto p-5 font-sans">
+      <div className="mt-4 mb-2 flex justify-end">
+        {/* Simulate a page reload: mount a fresh page, with a new Ably client, which loads the stored thread and joins a run in progress. */}
+        <button
+          onClick={() => setGeneration((n) => n + 1)}
+          className="text-xs bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+        >
+          Reload
+        </button>
+      </div>
+      <Page key={generation} />
+    </div>
   );
 };
 

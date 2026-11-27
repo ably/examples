@@ -6,7 +6,7 @@
 import { type Event as AgUiEvent, EventType, type RunAgentInput } from '@ag-ui/core';
 
 const RESPONSE_TEXT =
-  "AI Transport's AG-UI adaptor publishes your agent's AG-UI events on an Ably channel, and each client reads them back with the AG-UI decoder. The run outlives the request, so a tab that reloads during a run replays it from the channel, and every tab subscribed to the conversation shows the same run.";
+  "AI Transport's AG-UI adapter publishes your agent's AG-UI events on an Ably channel, and AblyAgent, an AG-UI HttpAgent, reads each run from the channel instead of the HTTP response. The run outlives the request, so a tab that reloads during a run joins it and follows it to its end.";
 
 // Split text into small chunks to simulate model tokenization.
 const tokenize = (text: string): string[] => {

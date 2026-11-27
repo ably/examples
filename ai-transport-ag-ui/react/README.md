@@ -1,29 +1,38 @@
 # AI Transport with AG-UI
 
-Stream an AG-UI agent's events to every client over an Ably channel, using the [Ably AI Transport SDK](/docs/ai-transport).
+Stream an AG-UI agent's runs over an Ably channel, using the [Ably AI Transport SDK](/docs/ai-transport).
 
-Without AI Transport, an AG-UI agent streams a run's events in the HTTP response to the request that started the run, so only the tab that started it sees the run, and a reload or a dropped connection loses it. With AI Transport, the agent publishes its AG-UI events on the thread's Ably channel with the AG-UI adaptor, and each client reads them back with the AG-UI decoder. The run outlives the request, so a tab that reloads during a run replays it from the channel, and every tab subscribed to the thread shows the same run.
+In [AG-UI](https://docs.ag-ui.com), a thread is a conversation, and each response of your agent is a run. AG-UI's `HttpAgent` reads each run from the response to the request that sent the run, so a reload or a dropped connection loses the run.
 
-The agent is mocked so the example runs without a model provider key. The AI Transport SDK code is the same as a production integration, where the events come from your AG-UI agent.
+With AI Transport, your agent publishes the run's AG-UI events on the thread's Ably channel with the AG-UI adapter, and `AblyAgent`, from AI Transport's AG-UI client adapter, takes the place of `HttpAgent`. It still POSTs each run to your agent's HTTP endpoint, but reads the run's events from the channel. The run outlives the request, so a tab that reloads during a run can join it and follow it to its end. `AblyAgent`'s messages, state and subscribers work as they do with `HttpAgent`.
 
-The server code is in `src/server/`. The example has no server, so `routes.ts` replaces `window.fetch` and sends the client's requests for `/api/agent` and `/api/conversation` to handlers that run in the browser. The client calls `fetch` as it would in production:
+This example mirrors the [AG-UI quickstart](/docs/ai-transport/get-started/ag-ui). The agent is mocked so the example runs without a model provider key. The AI Transport SDK code is the same as a production integration, where the events come from your AG-UI agent.
 
-- `POST /api/agent` publishes the run's input to the channel, streams the run, and saves the user's message and the assistant's message to the store with their [serials](/docs/ai-transport/conversation/history#store-serial). The client aborts the request to stop the run. The agent then publishes `RUN_FINISHED` with a `cancelled` outcome, which ends the run on every client.
-- `GET /api/conversation` returns the stored messages and serial. The client renders the messages, then [rewinds the channel from the serial](/docs/ai-transport/conversation/history#joining) to receive everything after it, so it joins at a [run boundary](/docs/ai-transport/api/javascript/ag-ui#run-boundary) and receives a run that is still in progress from its `RUN_STARTED` event.
+The server code is in `src/server/`. The example has no server, so `routes.ts` replaces `window.fetch` and sends the client's requests for `/api/` to handlers that run in the browser. The client calls `fetch` as it would in production:
 
-The store is held in memory, so it survives the Refresh button but not a reload of the page.
+- `POST /api/agent` answers each run's POST straight away, then streams the run with the AG-UI adapter, and stores it when it ends, with the [serial](/docs/ai-transport/conversation/history#store-serial) of its last message.
+- `POST /api/agent/cancel` stops a run by its `runId`.
+- `GET /api/conversation` returns the stored thread, which the chat loads before it joins a run in progress.
+
+Select the prompt to start a run. While it streams:
+
+- Select **Reload** to remount the page with a new Ably client, as a page reload does. The chat loads the stored thread, then joins the run in progress from the channel.
+- Select **Stop** to end the run. `abortRun()` ends it in this tab only, so the chat also sends a cancel request, and the agent ends the run as cancelled.
+
+The store is held in memory, so it survives the Reload button but not a reload of the page.
 
 ## Resources
 
-Use the following methods to stream AG-UI events with AI Transport:
+Use the following methods to stream AG-UI runs with AI Transport:
 
-- [`agUiAdaptor()`](/docs/ai-transport/api/javascript/ag-ui#ag-ui-adaptor): wraps the thread's channel, so the agent can publish AG-UI events on it.
-- [`adaptor.pipeEach()`](/docs/ai-transport/api/javascript/agent-adaptor#pipe-each): reads the run's events on the agent, writes each one to the channel, and hands back each event with its serial, so the agent can save the assistant's message as far as it streamed.
-- [`adaptor.send()`](/docs/ai-transport/api/javascript/agent-adaptor#send): publishes the run's input as a `run-input` event, and the `RUN_FINISHED` event the agent sends when a run is stopped. It returns the serial of each.
-- [`agUiDecoder()`](/docs/ai-transport/api/javascript/ag-ui#ag-ui-decoder): turns each message the channel delivers back into AG-UI events, so the client builds each message's text from its `TEXT_MESSAGE_CONTENT` events. Subscribe [`decoder.receive`](/docs/ai-transport/api/javascript/decoder#receive) to the channel, and receive the events with [`decoder.onEvent()`](/docs/ai-transport/api/javascript/decoder#on-event).
-- [`ChannelProvider`](/docs/getting-started/react#step-2-channel-provider): provides the channel with the `rewind` param set to the stored serial. Under `ChannelProvider`, subscribing does not attach the channel, so the component subscribes the decoder and then calls `channel.attach()`.
+- [`agUiAdapter()`](/docs/ai-transport/api/javascript/ag-ui#ag-ui-adaptor) and [`adapter.pipeEach()`](/docs/ai-transport/api/javascript/agent-adaptor#pipe-each): publish the run's AG-UI events on the thread's channel, and hand back each event with the serial of the message it landed on, so the agent stores the run with the serial of its end.
+- [`adapter.send()`](/docs/ai-transport/api/javascript/agent-adaptor#send): publishes the `RUN_FINISHED` that ends a stopped run, or the `RUN_ERROR` of a run that failed.
+- [`new AblyAgent()`](/docs/ai-transport/api/javascript/ag-ui/client#create-ably-agent): creates an `AblyAgent` for a thread's channel. `ThreadAgent` in `join.ts` extends the class to join a run in progress.
+- [`agUiDecoder()`](/docs/ai-transport/api/javascript/ag-ui#ag-ui-decoder): turns the channel's messages back into AG-UI events. `readRunsAfter()` in `join.ts` uses it to [join a run in progress](/docs/ai-transport/frameworks/ag-ui#join).
+- [`connectAgent()`](/docs/ai-transport/api/javascript/ag-ui/client#connect-agent): applies the events that the agent's `connect()` returns. `ThreadAgent` overrides `connect()` to return `readRunsAfter()`, and the chat passes it the stored serial in `forwardedProps`.
+- [`abortRun()`](/docs/ai-transport/api/javascript/ag-ui/client#abort-run): ends the run in this tab. The chat's subscriber then sends the cancel request that [stops the agent](/docs/ai-transport/frameworks/ag-ui#stop).
 
-Find out more about [AG-UI with AI Transport](/docs/ai-transport/api/javascript/ag-ui), including the [events that change on the wire](/docs/ai-transport/api/javascript/ag-ui#wire-changes).
+Find out more about [AG-UI with AI Transport](/docs/ai-transport/frameworks/ag-ui), and how the quickstart [stores the thread](/docs/ai-transport/get-started/ag-ui#store) and [queues the runs of each thread](/docs/ai-transport/get-started/ag-ui#runs).
 
 ## Getting started
 
@@ -47,7 +56,7 @@ Find out more about [AG-UI with AI Transport](/docs/ai-transport/api/javascript/
 
 4. In `.env.local` update the value of `VITE_ABLY_KEY` to be your Ably API key.
 
-5. Enable the **Message annotations, updates, deletes, and appends** [channel rule](/docs/ai-transport/setup/channel-rules) for `ai:*` in your Ably app. AI Transport appends each token to a channel message, which the rule allows, and the example's channels start with `ai:`.
+5. Enable the **Message annotations, updates, deletes, and appends** [channel rule](/docs/ai-transport/setup/channel-rules) for `ai:*` in your Ably app. AI Transport appends each text delta to a channel message, which the rule allows, and the example's channels start with `ai:`.
 
 6. Install dependencies:
 
