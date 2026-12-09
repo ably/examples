@@ -1,21 +1,15 @@
-import React, { useState } from "react";
-import type { SpaceMember, CursorUpdate } from "@ably/spaces";
-import { useCursors } from "@ably/spaces/react";
-import CursorSvg from "./CursorSvg";
-import useTrackCursor from "../hooks/useTrackCursor";
+import React, { useState } from 'react';
+import type { SpaceMember, CursorUpdate } from '@ably/spaces';
+import { useCursors } from '@ably/spaces/react';
+import CursorSvg from './CursorSvg';
+import useTrackCursor from '../hooks/useTrackCursor';
 
-export type Member = Omit<SpaceMember, "profileData"> & {
-  profileData: { userColors: { cursorColor: string; }; name: string };
+export type Member = Omit<SpaceMember, 'profileData'> & {
+  profileData: { userColors: { cursorColor: string }; name: string };
 };
 
 // 💡 This component is used to update the location of the user's cursor
-const YourCursor = ({
-  self,
-  parentRef,
-}: {
-  self: Member | null;
-  parentRef: React.RefObject<HTMLDivElement>;
-}) => {
+const YourCursor = ({ self, parentRef }: { self: Member | null; parentRef: React.RefObject<HTMLDivElement> }) => {
   const [cursorPosition, setCursorPosition] = useState<{
     left: number;
     top: number;
@@ -36,7 +30,9 @@ const MemberCursors = () => {
       {Object.values(cursors).map((data) => {
         const cursorUpdate = data.cursorUpdate as CursorUpdate;
         const member = data.member as Member;
-        if (cursorUpdate.data?.state === "leave") return;
+        if (cursorUpdate.data?.state === 'leave') {
+          return;
+        }
         const { cursorColor } = member.profileData.userColors;
 
         return (

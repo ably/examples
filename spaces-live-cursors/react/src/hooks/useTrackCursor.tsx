@@ -1,29 +1,27 @@
-import { useEffect } from "react";
-import { useCursors } from "@ably/spaces/react";
+import { useEffect } from 'react';
+import { useCursors } from '@ably/spaces/react';
 
 const useTrackCursor = (
-  setCursorPosition: ({
-    left,
-    top,
-    state,
-  }: {
-    left: number;
-    top: number;
-    state: string;
-  }) => void,
+  setCursorPosition: ({ left, top, state }: { left: number; top: number; state: string }) => void,
   parentRef: React.RefObject<HTMLDivElement>,
 ) => {
   const { set } = useCursors();
 
   useEffect(() => {
-    if (!set) return;
-    const container = document.querySelector("#live-cursors")! as HTMLElement;
+    if (!set) {
+      return;
+    }
+    const container = document.querySelector('#live-cursors')! as HTMLElement;
 
     const handleSelfCursorMove = (e: MouseEvent) => {
-      if (!document.hasFocus()) return;
+      if (!document.hasFocus()) {
+        return;
+      }
 
       const bounds = container.getBoundingClientRect();
-      if (!bounds) return;
+      if (!bounds) {
+        return;
+      }
 
       const relativeLeftPosition = e.clientX - bounds.left;
       const relativeTopPosition = e.clientY - bounds.top;
@@ -31,12 +29,12 @@ const useTrackCursor = (
       setCursorPosition({
         left: relativeLeftPosition,
         top: relativeTopPosition,
-        state: "move",
+        state: 'move',
       });
 
       set({
         position: { x: relativeLeftPosition, y: relativeTopPosition },
-        data: { state: "move" },
+        data: { state: 'move' },
       });
     };
 
@@ -44,21 +42,21 @@ const useTrackCursor = (
       setCursorPosition({
         left: 0,
         top: 0,
-        state: "leave",
+        state: 'leave',
       });
 
       set({
         position: { x: 0, y: 0 },
-        data: { state: "leave" },
+        data: { state: 'leave' },
       });
     };
 
-    container.addEventListener("mousemove", handleSelfCursorMove);
-    container.addEventListener("mouseleave", handleSelfCursorLeave);
+    container.addEventListener('mousemove', handleSelfCursorMove);
+    container.addEventListener('mouseleave', handleSelfCursorLeave);
 
     return () => {
-      container.removeEventListener("mousemove", handleSelfCursorMove);
-      container.removeEventListener("mouseleave", handleSelfCursorLeave);
+      container.removeEventListener('mousemove', handleSelfCursorMove);
+      container.removeEventListener('mouseleave', handleSelfCursorLeave);
     };
   }, [set, parentRef]);
 };

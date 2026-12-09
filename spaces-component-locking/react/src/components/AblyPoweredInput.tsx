@@ -20,7 +20,9 @@ export function AblyPoweredInput({ name, label }: AblyPoweredInputProps) {
   const [value, setValue] = useState('');
 
   const { channel, publish } = useChannel(`component-locking-${name}`, (message: Message) => {
-    if (message.connectionId === self?.connectionId) return;
+    if (message.connectionId === self?.connectionId) {
+      return;
+    }
     setValue(message.data.text);
   });
 
@@ -29,7 +31,9 @@ export function AblyPoweredInput({ name, label }: AblyPoweredInputProps) {
   const lockedByYou = locked && lockHolder?.connectionId === self?.connectionId;
 
   const handleFocus = async () => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     try {
       await space?.locks.acquire(name);
     } catch {

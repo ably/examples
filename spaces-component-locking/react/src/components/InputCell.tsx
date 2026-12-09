@@ -1,7 +1,7 @@
-import React, { useCallback, useRef } from "react";
-import { useOnClickOutside } from "usehooks-ts";
-import { LockedFieldSvg } from "./LockedField";
-import type { SpaceMember } from "@ably/spaces";
+import React, { useCallback, useRef } from 'react';
+import { useOnClickOutside } from 'usehooks-ts';
+import { LockedFieldSvg } from './LockedField';
+import type { SpaceMember } from '@ably/spaces';
 
 type InputCellProps = {
   value: string;
@@ -14,7 +14,7 @@ type InputCellProps = {
   lockedByYou: boolean;
 };
 
-export type Member = Omit<SpaceMember, "profileData"> & {
+export type Member = Omit<SpaceMember, 'profileData'> & {
   profileData: { memberColor: string; memberName: string };
 };
 
@@ -30,7 +30,7 @@ export function InputCell({
 }: InputCellProps) {
   const ref = useRef<HTMLDivElement>(null);
   const memberColor = lockHolder?.profileData.memberColor;
-  const memberName = lockedByYou ? "You" : lockHolder?.profileData.memberName;
+  const memberName = lockedByYou ? 'You' : lockHolder?.profileData.memberName;
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,9 +56,7 @@ export function InputCell({
             <span className="text-sm font-medium" style={{ color: memberColor }}>
               {memberName}
             </span>
-            {!lockedByYou && (
-              <LockedFieldSvg className="w-4 h-4 text-gray-500" />
-            )}
+            {!lockedByYou && <LockedFieldSvg className="w-4 h-4 text-gray-500" />}
           </div>
         )}
         <input
@@ -70,9 +68,7 @@ export function InputCell({
           disabled={readOnly}
           placeholder="Click to lock and edit me"
           className={`uk-input w-full p-3 rounded-md transition-colors duration-200 ${
-            !lockHolder
-              ? 'bg-white hover:bg-gray-50'
-              : 'bg-opacity-10'
+            !lockHolder ? 'bg-white hover:bg-gray-50' : 'bg-opacity-10'
           } ${
             !readOnly
               ? 'cursor-text focus:ring-2 focus:ring-blue-500 focus:border-blue-500'
