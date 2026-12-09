@@ -9,8 +9,8 @@
   },
   "dependencies": {
     "@ably/ai-transport": "~1.0.0",
-    "react": "^18",
-    "react-dom": "^18"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "openai": "^6"

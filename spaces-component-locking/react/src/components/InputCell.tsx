@@ -1,5 +1,4 @@
-import React, { useCallback, useRef } from 'react';
-import { useOnClickOutside } from 'usehooks-ts';
+import React, { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import { LockedFieldSvg } from './LockedField';
 import type { SpaceMember } from '@ably/spaces';
 
@@ -39,7 +38,19 @@ export function InputCell({
     [onChange],
   );
 
-  useOnClickOutside(ref, onClickOutside);
+  const handleClickOutside = useEffectEvent(onClickOutside);
+
+  useEffect(() => {
+    const releaseOnOutsidePress = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) {
+        handleClickOutside();
+      }
+    };
+    document.addEventListener('pointerdown', releaseOnOutsidePress);
+
+    return () => document.removeEventListener('pointerdown', releaseOnOutsidePress);
+  }, []);
+
   const readOnly = Boolean(lockHolder && !lockedByYou);
 
   return (

@@ -3,7 +3,7 @@ import { useCursors } from '@ably/spaces/react';
 
 const useTrackCursor = (
   setCursorPosition: ({ left, top, state }: { left: number; top: number; state: string }) => void,
-  parentRef: React.RefObject<HTMLDivElement>,
+  parentRef: React.RefObject<HTMLDivElement | null>,
 ) => {
   const { set } = useCursors();
 

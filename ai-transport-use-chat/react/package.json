@@ -11,8 +11,8 @@
     "@ably/ai-transport": "~1.0.0",
     "@ai-sdk/react": "4.0.166",
     "ai": "7.0.162",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^3.25.76"
   }
 }

@@ -35,7 +35,7 @@ function LiveCursorsDemo() {
   }, [space, name, userColors]);
 
   const { self } = useMembers();
-  const liveCursors = useRef(null);
+  const liveCursors = useRef<HTMLDivElement>(null);
 
   return (
     <div

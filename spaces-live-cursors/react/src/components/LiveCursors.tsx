@@ -9,7 +9,13 @@ export type Member = Omit<SpaceMember, 'profileData'> & {
 };
 
 // 💡 This component is used to update the location of the user's cursor
-const YourCursor = ({ self, parentRef }: { self: Member | null; parentRef: React.RefObject<HTMLDivElement> }) => {
+const YourCursor = ({
+  self,
+  parentRef,
+}: {
+  self: Member | null;
+  parentRef: React.RefObject<HTMLDivElement | null>;
+}) => {
   const [cursorPosition, setCursorPosition] = useState<{
     left: number;
     top: number;

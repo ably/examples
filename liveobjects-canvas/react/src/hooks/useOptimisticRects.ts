@@ -13,7 +13,7 @@ export function useOptimisticRects(publish: (rects: Rects) => Promise<void>) {
   const dragging = useRef(false);
   const unpublished = useRef<Rects | null>(null);
   const lastPublish = useRef<Promise<void>>(Promise.resolve());
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
 
   const flush = () => {
     window.clearTimeout(timer.current);
