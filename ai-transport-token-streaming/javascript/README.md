@@ -17,9 +17,9 @@ The store is held in memory, so it survives the Refresh button but not a reload 
 
 Use the following AI Transport SDK methods to implement token streaming:
 
-- [`vercelAdaptor()`](/docs/ai-transport/api/javascript/vercel#vercel-adaptor): wraps the conversation's channel, so the agent can publish Vercel AI SDK events on it.
-- [`adaptor.pipeEach()`](/docs/ai-transport/api/javascript/agent-adaptor#pipe-each): reads the model's output stream on the agent, appends each token to the channel message, and hands back each event with its serial, so the agent can save the response as far as it streamed.
-- [`adaptor.send()`](/docs/ai-transport/api/javascript/agent-adaptor#send): publishes the user's message, and the `abort` event the agent sends when a response is stopped. It returns the serial of each.
+- [`vercelAdaptor()`](/docs/ai-transport/api/javascript/vercel#vercel-adapter): wraps the conversation's channel, so the agent can publish Vercel AI SDK events on it.
+- [`adaptor.pipeEach()`](/docs/ai-transport/api/javascript/agent-adapter#pipe-each): reads the model's output stream on the agent, appends each token to the channel message, and hands back each event with its serial, so the agent can save the response as far as it streamed.
+- [`adaptor.send()`](/docs/ai-transport/api/javascript/agent-adapter#send): publishes the user's message, and the `abort` event the agent sends when a response is stopped. It returns the serial of each.
 - [`vercelDecoder()`](/docs/ai-transport/api/javascript/vercel#vercel-decoder): turns each message the channel delivers back into Vercel AI SDK events. Subscribe [`decoder.receive`](/docs/ai-transport/api/javascript/decoder#receive) to the channel, and receive the events with [`decoder.onEvent()`](/docs/ai-transport/api/javascript/decoder#on-event).
 
 Find out more about [AI Transport](/docs/ai-transport) and [token streaming](/docs/ai-transport/conversation/token-streaming).

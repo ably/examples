@@ -25,8 +25,8 @@ The store is held in memory, so it survives the Reload button but not a reload o
 
 Use the following methods to stream AG-UI runs with AI Transport:
 
-- [`agUiAdapter()`](/docs/ai-transport/api/javascript/ag-ui#ag-ui-adaptor) and [`adapter.pipeEach()`](/docs/ai-transport/api/javascript/agent-adaptor#pipe-each): publish the run's AG-UI events on the thread's channel, and hand back each event with the serial of the message it landed on, so the agent stores the run with the serial of its end.
-- [`adapter.send()`](/docs/ai-transport/api/javascript/agent-adaptor#send): publishes the `RUN_FINISHED` that ends a stopped run, or the `RUN_ERROR` of a run that failed.
+- [`agUiAdapter()`](/docs/ai-transport/api/javascript/ag-ui#ag-ui-adapter) and [`adapter.pipeEach()`](/docs/ai-transport/api/javascript/agent-adapter#pipe-each): publish the run's AG-UI events on the thread's channel, and hand back each event with the serial of the message it landed on, so the agent stores the run with the serial of its end.
+- [`adapter.send()`](/docs/ai-transport/api/javascript/agent-adapter#send): publishes the `RUN_FINISHED` that ends a stopped run, or the `RUN_ERROR` of a run that failed.
 - [`new AblyAgent()`](/docs/ai-transport/api/javascript/ag-ui/client#create-ably-agent): creates an `AblyAgent` for a thread's channel. `ThreadAgent` in `join.ts` extends the class to join a run in progress.
 - [`agUiDecoder()`](/docs/ai-transport/api/javascript/ag-ui#ag-ui-decoder): turns the channel's messages back into AG-UI events. `readRunsAfter()` in `join.ts` uses it to [join a run in progress](/docs/ai-transport/frameworks/ag-ui#join).
 - [`connectAgent()`](/docs/ai-transport/api/javascript/ag-ui/client#connect-agent): applies the events that the agent's `connect()` returns. `ThreadAgent` overrides `connect()` to return `readRunsAfter()`, and the chat passes it the stored serial in `forwardedProps`.

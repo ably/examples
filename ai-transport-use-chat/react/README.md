@@ -18,7 +18,7 @@ Use the following methods to stream responses into `useChat` with AI Transport:
 - [`createChatTransport()`](/docs/ai-transport/api/javascript/vercel/chat-transport#create-chat-transport): creates the chat transport for a conversation's channel. Pass it to `useChat` as its `transport`.
 - [`useChat()`](https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat) with `resume: true`: [resumes a response](/docs/ai-transport/frameworks/vercel-ai-sdk-ui#resume) that is still streaming when the chat mounts, as after a reload.
 - [`transport.close()`](/docs/ai-transport/api/javascript/vercel/chat-transport#close): stops the transport from reading the channel, and leaves the agent running. `useChat` does not close its transport, so close it when the conversation goes away.
-- [`vercelAdaptor()`](/docs/ai-transport/api/javascript/vercel#vercel-adaptor) and [`adaptor.pipe()`](/docs/ai-transport/api/javascript/agent-adaptor#pipe): stream the agent's response to the conversation's channel.
+- [`vercelAdaptor()`](/docs/ai-transport/api/javascript/vercel#vercel-adapter) and [`adaptor.pipe()`](/docs/ai-transport/api/javascript/agent-adapter#pipe): stream the agent's response to the conversation's channel.
 
 Find out more about [Vercel AI SDK UI with AI Transport](/docs/ai-transport/frameworks/vercel-ai-sdk-ui), including how to [stop a response](/docs/ai-transport/frameworks/vercel-ai-sdk-ui#stop) and [plan when turns start and end](/docs/ai-transport/frameworks/vercel-ai-sdk-ui#turn-order).
 
