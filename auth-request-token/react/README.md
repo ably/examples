@@ -25,10 +25,10 @@ Find out more about [authentication](/docs/auth).
 
 ## Getting started
 
-. Clone the [Ably docs](https://github.com/ably/docs) repository where this example can be found:
+1. Clone the [Ably examples](https://github.com/ably/examples) repository:
 
     ```sh
-    git clone git@github.com:ably/docs.git
+    git clone https://github.com/ably/examples.git
     ```
 
 2. Change directory:
