@@ -6,13 +6,13 @@ Ably [JWTs](https://jwt.io/) enable you to grant users access to the Ably platfo
 
 Authentication is the first step for an application to communicate with Ably. The application initializes a client with an `authCallback` that fetches credentials from your backend server. This endpoint uses an API key to generate a JWT and returns it to the requesting client. When the JWT nears expiry, the `authCallback` is automatically invoked to request a new JWT.
 
-Authentication is implemented using [Ably Pub/Sub](/docs/auth). The Pub/Sub SDK provides the authentication mechanism that is utilized by all Ably products.
+Authentication is implemented using [Ably Pub/Sub](https://ably.com/docs/auth). The Pub/Sub SDK provides the authentication mechanism that is utilized by all Ably products.
 
 ## Resources
 
 This example uses a frontend and a backend client. The frontend is a Typescript application and the backend is an Express Node.js application. Both of these applications use Ably Pub/Sub.
 
-The server application generates an Ably JWT using the Ably API key with the [key name](/docs/auth/basic#api-key) part of the API key as [`kid`](/docs/auth/token#jwt) in the headers. The API secret part is used to encrypt the JWT. The Ably JWT that is returned is then used by the frontend client as authentication with Ably.
+The server application generates an Ably JWT using the Ably API key with the [key name](https://ably.com/docs/auth/basic#api-key) part of the API key as [`kid`](https://ably.com/docs/auth/token#jwt) in the headers. The API secret part is used to encrypt the JWT. The Ably JWT that is returned is then used by the frontend client as authentication with Ably.
 
 Find out more about [authentication](https://ably.com/docs/auth/token?lang=javascript#jwt).
 

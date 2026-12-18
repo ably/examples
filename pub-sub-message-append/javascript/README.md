@@ -4,19 +4,19 @@ Grow a single Ably message by appending deltas to the existing message content.
 
 A publisher creates an initial message, then appends deltas one-by-one. Subscribing clients receive each appended delta in realtime, while a client that joins late uses `rewind` to load the accumulated message rather than replaying every delta.
 
-If you are building AI token streaming, use the [Ably AI Transport SDK](/docs/ai-transport) instead. AI Transport implements this append pattern for you, along with run lifecycle management, error handling, native integrations for model providers and frameworks, and conversation tree management. See the AI Transport [token streaming](/docs/ai-transport/features/token-streaming) example for the recommended approach.
+If you are building AI token streaming, use the [Ably AI Transport SDK](https://ably.com/docs/ai-transport) instead. AI Transport implements this append pattern for you, along with run lifecycle management, error handling, native integrations for model providers and frameworks, and conversation tree management. See the AI Transport [token streaming](https://ably.com/docs/ai-transport/features/token-streaming) example for the recommended approach.
 
 ## Resources
 
 Use the following methods to implement message appending with the Pub/Sub SDK:
 
-- [`client.channels.get()`](/docs/channels#use): creates a new or retrieves an existing channel.
-- [`channel.publish()`](/docs/channels#pub-sub): publishes the initial message and captures the serial for appending.
-- [`channel.appendMessage()`](/docs/messages/updates-deletes#append): appends each delta to the message as it arrives.
-- [`channel.subscribe()`](/docs/channels#pub-sub): subscribes to messages, handling `message.create`, `message.append`, and `message.update` actions.
-- [`channel.setOptions()`](/docs/channels/options) with [`rewind`](/docs/channels/options/rewind): recovers history on reconnection, delivering historical messages as `message.update` events.
+- [`client.channels.get()`](https://ably.com/docs/channels#use): creates a new or retrieves an existing channel.
+- [`channel.publish()`](https://ably.com/docs/channels#pub-sub): publishes the initial message and captures the serial for appending.
+- [`channel.appendMessage()`](https://ably.com/docs/messages/updates-deletes#append): appends each delta to the message as it arrives.
+- [`channel.subscribe()`](https://ably.com/docs/channels#pub-sub): subscribes to messages, handling `message.create`, `message.append`, and `message.update` actions.
+- [`channel.setOptions()`](https://ably.com/docs/channels/options) with [`rewind`](https://ably.com/docs/channels/options/rewind): recovers history on reconnection, delivering historical messages as `message.update` events.
 
-Find out more about [message appending](/docs/messages/updates-deletes#append) and [AI Transport token streaming](/docs/ai-transport/features/token-streaming).
+Find out more about [message appending](https://ably.com/docs/messages/updates-deletes#append) and [AI Transport token streaming](https://ably.com/docs/ai-transport/features/token-streaming).
 
 ## Getting started
 

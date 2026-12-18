@@ -4,23 +4,23 @@ Enable users to annotate messages with additional data, such as reactions, flags
 
 Message annotations provide a powerful way to extend messages with additional information. Unlike editing a message, annotations allow multiple clients to add their own metadata while preserving the original message. This is ideal for implementing features like reactions, content categorization, moderation flags, or any other metadata that enhances message context.
 
-Message annotations are implemented using [Ably Pub/Sub](/docs/channels). The Pub/Sub SDK with annotations provides a way to add structured metadata to messages, with support for different annotation types and automatic summarization.
+Message annotations are implemented using [Ably Pub/Sub](https://ably.com/docs/channels). The Pub/Sub SDK with annotations provides a way to add structured metadata to messages, with support for different annotation types and automatic summarization.
 
 ## Resources
 
 Use the following methods to work with message annotations in a pub/sub application:
 
-- [`channels.get()`](/docs/channels#create) - creates a new or retrieves an existing `channel`. Specify the `ANNOTATION_PUBLISH` and `ANNOTATION_SUBSCRIBE` modes to publish and subscribe to message annotations.
-- [`channel.subscribe()`](/docs/pub-sub#subscribe) - subscribes to message events within a specific channel by registering a listener. Message events with a `message.create` action are received when a user publishes a message. Message events with a `message.summary` action are received when a user publishes or deletes an annotation.
-- [`channel.annotations.publish()`](/docs/messages/annotations#publish) - publishes an annotation for a specific message
-- [`channel.annotations.subscribe()`](/docs/messages/annotations#individual-annotations) - subscribes to receive individual annotation events
-- [`channel.annotations.delete()`](/docs/messages/annotations#delete) - deletes a previously published annotation
+- [`channels.get()`](https://ably.com/docs/channels#create) - creates a new or retrieves an existing `channel`. Specify the `ANNOTATION_PUBLISH` and `ANNOTATION_SUBSCRIBE` modes to publish and subscribe to message annotations.
+- [`channel.subscribe()`](https://ably.com/docs/pub-sub#subscribe) - subscribes to message events within a specific channel by registering a listener. Message events with a `message.create` action are received when a user publishes a message. Message events with a `message.summary` action are received when a user publishes or deletes an annotation.
+- [`channel.annotations.publish()`](https://ably.com/docs/messages/annotations#publish) - publishes an annotation for a specific message
+- [`channel.annotations.subscribe()`](https://ably.com/docs/messages/annotations#individual-annotations) - subscribes to receive individual annotation events
+- [`channel.annotations.delete()`](https://ably.com/docs/messages/annotations#delete) - deletes a previously published annotation
 
-Find out more about [annotations](/docs/messages/annotations).
+Find out more about [annotations](https://ably.com/docs/messages/annotations).
 
 ## Annotation types
 
-This example demonstrates five common [annotation types](/docs/messages/annotations#annotation-types), each suited to different use cases:
+This example demonstrates five common [annotation types](https://ably.com/docs/messages/annotations#annotation-types), each suited to different use cases:
 
 | Type	| Description	| Use cases |
 | ----- | ----------- | --------- |
