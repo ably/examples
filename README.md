@@ -1,8 +1,29 @@
-# Live examples
+# Ably examples
 
-This directory contains all of the examples we offer in our documentation with code sandbox.
+Runnable JavaScript and React examples of Ably Pub/Sub, Chat, Spaces, LiveObjects and AI Transport. Each one is also live, with its code, at [ably.com/examples](https://ably.com/examples).
 
-## Examples that use the camera, microphone or location
+> [!NOTE]
+> ably/examples is a read-only mirror, updated automatically from the source of the Ably docs. Pull requests and issues aren't accepted there. To report a problem with an example, contact [Ably support](https://ably.com/support) and include the example's URL.
+
+## Run an example
+
+You need Node.js 24, pnpm 10 and an [Ably API key](https://ably.com/sign-up).
+
+```sh
+git clone https://github.com/ably/examples.git
+cd examples
+mv .env.example .env.local   # then set VITE_ABLY_KEY to your API key
+pnpm install
+pnpm run pub-sub-history-react
+```
+
+Each example has a folder per language, and each folder's README explains the example and its run command: `pnpm run <example>-<language>`.
+
+## For Ably staff
+
+This folder is `apps/docs/examples` in ably/website. Every merge to main that changes it is pushed to ably/examples by `.github/workflows/examples-mirror.yml`, and a daily run checks the two still match. Never commit to ably/examples directly. To add an example, use the `add-example` skill, which runs `bin/new-example.ts`.
+
+### Examples that use the camera, microphone or location
 
 ably.com sends a `Permissions-Policy` that turns these features off, so an example that needs one is blocked
 until its page allows it. Add the example's slug to `EXAMPLE_FEATURES` in
