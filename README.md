@@ -3,7 +3,7 @@
 Runnable JavaScript and React examples of Ably Pub/Sub, Chat, Spaces, LiveObjects and AI Transport. Each one is also live, with its code, at [ably.com/examples](https://ably.com/examples).
 
 > [!NOTE]
-> ably/examples is a read-only mirror, updated automatically from the source of the Ably docs. Pull requests and issues aren't accepted there. To report a problem with an example, contact [Ably support](https://ably.com/support) and include the example's URL.
+> ably/examples is a read-only mirror, updated automatically from the source of the Ably docs. To report a problem with an example, [open an issue](https://github.com/ably/examples/issues/new) and include the example's URL. Pull requests aren't merged here: code changes go to the source, `apps/docs/examples` in ably/website, which is private, so describe any fix in the issue.
 
 ## Run an example
 
