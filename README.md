@@ -3,7 +3,7 @@
 Runnable JavaScript and React examples of Ably Pub/Sub, Chat, Spaces, LiveObjects and AI Transport. Each one is also live, with its code, at [ably.com/examples](https://ably.com/examples).
 
 > [!NOTE]
-> ably/examples is a read-only mirror, updated automatically from the source of the Ably docs. To report a problem with an example, [open an issue](https://github.com/ably/examples/issues/new) and include the example's URL. Pull requests aren't merged here: code changes go to the source, `apps/docs/examples` in ably/website, which is private, so describe any fix in the issue.
+> ably/examples is a read-only mirror, updated automatically from the source of the Ably docs. To report a problem with an example, [open an issue](https://github.com/ably/examples/issues/new) and include the example's URL. Ably's docs team reviews them. Pull requests aren't merged here: code changes go to the source, `apps/docs/examples` in ably/website, which is private, so describe any fix in the issue.
 
 ## Run an example
 
@@ -21,7 +21,7 @@ Each example has a folder per language, and each folder's README explains the ex
 
 ## For Ably staff
 
-This folder is `apps/docs/examples` in ably/website. Every merge to main that changes it is pushed to ably/examples by `.github/workflows/examples-mirror.yml`, and a daily run checks the two still match. Never commit to ably/examples directly. To add an example, use the `add-example` skill, which runs `bin/new-example.ts`.
+This folder is `apps/docs/examples` in ably/website. Every merge to main that changes it is pushed to ably/examples by `.github/workflows/examples-mirror.yml`, and a daily run checks the two still match. Never commit to ably/examples directly. Its issues belong to the docs team, who take them into their Jira. To add an example, use the `add-example` skill, which runs `bin/new-example.ts`.
 
 ### Examples that use the camera, microphone or location
 
