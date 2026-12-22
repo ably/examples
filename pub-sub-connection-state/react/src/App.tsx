@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react';
+import { createClient, type PubSubClient } from '@ably/pubsub-device';
+import { PubSubClientProvider, useConnectionStateListener } from '@ably/pubsub-device/react';
+import { nanoid } from 'nanoid';
+import { config } from './config';
+import './styles/styles.css';
+
+function ConnectionStateComponent({
+  onDisconnect,
+  setConnectionState,
+}: {
+  onDisconnect: () => void;
+  setConnectionState: (state: string) => void;
+}) {
+  useConnectionStateListener((stateChange) => {
+    setConnectionState(stateChange.current);
+    console.log(`Connection state changed to: ${stateChange.current}`);
+  });
+
+  return (
+    <button
+      id="disconnect"
+      onClick={onDisconnect}
+      className="uk-btn uk-btn-sm uk-btn-primary mb-1 rounded-[1998px] hover:uk-btn-primary+1 active:uk-btn-primary+2 min-w-[180px]"
+    >
+      Disconnect
+    </button>
+  );
+}
+
+export default function App() {
+  const [pubsubDeviceClient, setPubsubDeviceClient] = useState<PubSubClient | null>(null);
+  const [connectionState, setConnectionState] = useState('closed');
+
+  useEffect(() => {
+    if (connectionState === 'closed') {
+      setPubsubDeviceClient(null);
+    }
+  }, [connectionState]);
+
+  const connect = () => {
+    const newClient = createClient({
+      key: config.ABLY_KEY,
+      clientId: nanoid(),
+    });
+
+    setPubsubDeviceClient(newClient);
+  };
+
+  const disconnect = () => {
+    if (pubsubDeviceClient) {
+      pubsubDeviceClient.close();
+    }
+  };
+
+  return (
+    <div className="flex justify-center items-center min-h-screen p-4 uk-text-primary">
+      <div className="w-1/2 h-1/2 flex flex-col items-center space-y-4">
+        <h2 className="text-md font-bold text-center mb-4">Connection State: {connectionState}</h2>
+        <div className="flex justify-center space-x-2">
+          {pubsubDeviceClient ? (
+            <PubSubClientProvider client={pubsubDeviceClient}>
+              <ConnectionStateComponent onDisconnect={disconnect} setConnectionState={setConnectionState} />
+            </PubSubClientProvider>
+          ) : (
+            <button
+              id="connect"
+              onClick={connect}
+              className="uk-btn uk-btn-sm uk-btn-primary mb-1 rounded-[1998px] hover:uk-btn-primary+1 active:uk-btn-primary+2 min-w-[180px]"
+            >
+              Connect
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

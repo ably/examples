@@ -1,0 +1,49 @@
+import { createClient, type Message } from '@ably/pubsub-device';
+import { nanoid } from 'nanoid';
+import { config } from './config';
+import './styles.css';
+
+const occupantCount = document.getElementById('occupants-count');
+
+const pubsubDeviceClient = createClient({
+  key: config.ABLY_KEY,
+  clientId: nanoid(),
+});
+
+const channelName = config.CHANNEL_NAME || 'pub-sub-occupancy';
+const channel = pubsubDeviceClient.channels.get(channelName, { params: { occupancy: 'metrics' } });
+
+channel.subscribe((message: Message) => {
+  console.log('occupancy: ', message.data);
+  occupantCount.textContent = message.data.metrics.connections;
+});
+
+async function simulatedOccupants() {
+  console.log('Simulating 20 clients attaching and detaching from the channel');
+
+  for (let loopCount = 0; loopCount < 20; loopCount++) {
+    const clientId = nanoid();
+    const pubsubDeviceClient = createClient({
+      key: config.ABLY_KEY,
+      clientId,
+    });
+
+    const channel = pubsubDeviceClient.channels.get(channelName);
+    // Attach would be called automatically when subscribing to a channel,
+    // but for the simulation we do not need to subscribe. We just need to attach.
+    const randomDuration = 5000 + Math.random() * 10000;
+    console.log(`Client ${clientId} is connecting for ${randomDuration}ms`);
+    await channel.attach();
+
+    setTimeout(() => {
+      console.log(`Client ${clientId} is disconnecting`);
+      pubsubDeviceClient.close();
+    }, randomDuration);
+
+    loopCount++;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  simulatedOccupants();
+}

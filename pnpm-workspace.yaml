@@ -1,0 +1,62 @@
+packages:
+  - ai-transport-token-streaming/javascript
+  - ai-transport-token-streaming/react
+  - ai-transport-ag-ui/react
+  - ai-transport-anthropic/react
+  - ai-transport-openai/react
+  - ai-transport-use-chat/react
+  - auth-generate-jwt/react
+  - auth-generate-jwt/javascript
+  - auth-generate-jwt/server
+  - auth-request-token/react
+  - auth-request-token/javascript
+  - auth-request-token/server
+  - chat-presence/react
+  - chat-presence/javascript
+  - chat-room-history/react
+  - chat-room-history/javascript
+  - chat-room-messages/react
+  - chat-room-messages/javascript
+  - chat-room-reactions/react
+  - chat-room-reactions/javascript
+  - chat-typing-indicator/react
+  - chat-typing-indicator/javascript
+  - chat-ui-app/react
+  - chat-ui-chat-window/react
+  - chat-ui-sidebar/react
+  - liveobjects-canvas/javascript
+  - liveobjects-canvas/react
+  - liveobjects-live-counter/javascript
+  - liveobjects-live-map/javascript
+  - pub-sub-channel-messages/react
+  - pub-sub-channel-messages/javascript
+  - pub-sub-channel-state/react
+  - pub-sub-channel-state/javascript
+  - pub-sub-connection-state/react
+  - pub-sub-connection-state/javascript
+  - pub-sub-history/react
+  - pub-sub-history/javascript
+  - pub-sub-message-append/javascript
+  - pub-sub-message-append/react
+  - pub-sub-message-encryption/react
+  - pub-sub-message-encryption/javascript
+  - pub-sub-occupancy/react
+  - pub-sub-occupancy/javascript
+  - pub-sub-presence/react
+  - pub-sub-presence/javascript
+  - pub-sub-rewind/react
+  - pub-sub-rewind/javascript
+  - pub-sub-message-annotations/javascript
+  - pub-sub-live-voting/javascript
+  - spaces-avatar-stack/react
+  - spaces-avatar-stack/javascript
+  - spaces-component-locking/react
+  - spaces-component-locking/javascript
+  - spaces-live-cursors/react
+  - spaces-live-cursors/javascript
+  - spaces-member-location/react
+  - spaces-member-location/javascript
+
+# A contributor's global ignore-scripts=true would switch onlyBuiltDependencies
+# off too; pinned false here, that allowlist stays the only gate.
+ignoreScripts: false
