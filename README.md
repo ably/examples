@@ -1,9 +1,6 @@
 # Ably examples
 
-Runnable JavaScript and React examples of Ably Pub/Sub, Chat, Spaces, LiveObjects and AI Transport. Each one is also live, with its code, at [ably.com/examples](https://ably.com/examples).
-
-> [!NOTE]
-> ably/examples is a read-only mirror, updated automatically from the source of the Ably docs. To report a problem with an example, [open an issue](https://github.com/ably/examples/issues/new) and include the example's URL. Ably's docs team reviews them. Pull requests aren't merged here: code changes go to the source, `apps/docs/examples` in ably/website, which is private, so describe any fix in the issue.
+Small, runnable apps that each show one thing you can build with [Ably](https://ably.com): AI responses that reach every device, chat rooms, live cursors, shared state and more. Each one runs live, with its code beside it, at [ably.com/examples](https://ably.com/examples), and you can clone this repository to run any of them yourself.
 
 <!-- examples-list:start -->
 <!-- Generated from the examples list. Edits between these markers are overwritten. -->
@@ -286,9 +283,9 @@ Authenticate clients without putting your API key in the browser. [Read the auth
 
 <!-- examples-list:end -->
 
-## Run an example
+## Run an example on your machine
 
-You need Node.js 24, pnpm 10 and an [Ably API key](https://ably.com/sign-up).
+You need Node.js 24, pnpm 10 and an Ably API key, which you can get by [signing up for a free account](https://ably.com/sign-up).
 
 ```sh
 git clone https://github.com/ably/examples.git
@@ -298,4 +295,10 @@ pnpm install
 pnpm run pub-sub-history-react
 ```
 
-Each example has a folder per language, and each folder's README explains the example and its run command: `pnpm run <example>-<language>`.
+Each language folder has a README that explains its example, the Ably features it uses and how to run it.
+
+## About this repository
+
+This is a read-only copy of the examples on ably.com, updated automatically. To report a problem, [open an issue](https://github.com/ably/examples/issues/new) and include the example's URL. Pull requests aren't merged here, so describe any fix in the issue.
+
+The examples are licensed under [Apache 2.0](LICENSE).
