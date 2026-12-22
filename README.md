@@ -285,12 +285,12 @@ Authenticate clients without putting your API key in the browser. [Read the auth
 
 ## Run an example on your machine
 
-You need Node.js 24, pnpm 10 and an Ably API key, which you can get by [signing up for a free account](https://ably.com/sign-up).
+You need Node.js 24 (24.22.3 or later), pnpm 10 and an Ably API key, which you can get by [signing up for a free account](https://ably.com/sign-up).
 
 ```sh
 git clone https://github.com/ably/examples.git
 cd examples
-mv .env.example .env.local   # then set VITE_ABLY_KEY to your API key
+cp .env.example .env.local   # then set VITE_ABLY_KEY to your API key
 pnpm install
 pnpm run pub-sub-history-react
 ```
